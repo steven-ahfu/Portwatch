@@ -47,8 +47,8 @@ android {
         applicationId = "org.thayyil.androtainer"
         minSdk = 29
         targetSdk = 36
-        versionCode = 24
-        versionName = "2.4.2"
+        versionCode = 25
+        versionName = "2.4.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -108,14 +108,19 @@ androidComponents {
         val buildType = variant.buildType
         val versionName = variant.outputs.single().versionName
         val outputDirectory = rootProject.layout.projectDirectory.dir("builds")
+        // The stale-APK cleanup runs at execution time, so it may only capture plain
+        // values. Calling fileTree()/file() there would drag a reference to this build
+        // script into the task action, which the configuration cache cannot serialize.
+        val outputDirectoryFile = outputDirectory.asFile
+        val staleApkSuffix = "-${buildType}.apk"
         val copyTask = tasks.register<Copy>("copy${variantName}ApkToBuildsDir") {
             group = "distribution"
             description = "Copies the ${variant.name} APK to builds with its versioned filename."
             inputs.property("apkVersionName", versionName)
             doFirst {
-                fileTree(outputDirectory) {
-                    include("AndroTainer_v*-${buildType}.apk")
-                }.files.forEach { it.delete() }
+                outputDirectoryFile.listFiles()
+                    ?.filter { apk -> apk.name.startsWith("AndroTainer_v") && apk.name.endsWith(staleApkSuffix) }
+                    ?.forEach { apk -> apk.delete() }
             }
             from(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK)) {
                 include("*.apk")
@@ -155,4 +160,5 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.test.core)
 }

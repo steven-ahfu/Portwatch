@@ -9,7 +9,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import com.dokeraj.androtainer.buttons.BtnDeleteContainer
 import com.dokeraj.androtainer.databinding.FragmentDockerContainerDetailsBinding
 import com.dokeraj.androtainer.dialogs.ThresholdDialog
 import com.dokeraj.androtainer.globalvars.GlobalApp
@@ -74,9 +73,6 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         binding.tbContainerDetails.navigationIcon =
             ContextCompat.getDrawable(requireActivity(), R.drawable.ic_back)
 
-        val btnDeleteState =
-            BtnDeleteContainer(requireContext(), binding.btnContainerDelete)
-
         val globActivity: MainActiviy = (activity as MainActiviy?)!!
         val globalVars: GlobalApp = (globActivity.application as GlobalApp)
 
@@ -137,63 +133,12 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
 
-        /**
-         * Deleting used to happen on a bare long-press with no confirmation, and
-         * the request always sends force=true and v=1 - so a stray long-press
-         * destroyed a running container AND its volumes silently. It now takes an
-         * explicit, clearly worded confirmation, and the destructive action is
-         * not the default button.
-         */
-        fun confirmDelete() {
-            val body = buildString {
-                append(getString(R.string.delete_container_body))
-                if (currentState == ContainerStateType.RUNNING) {
-                    append(" ")
-                    append(getString(R.string.delete_container_running))
-                }
-            }
-
-            val dialog = MaterialAlertDialogBuilder(requireContext())
-                .setTitle(getString(R.string.delete_container_title, selectedContainer.name))
-                .setMessage(body)
-                .setNegativeButton(R.string.cancel) { d, _ -> d.dismiss() }
-                .setPositiveButton(R.string.delete_container_confirm) { d, _ ->
-                    d.dismiss()
-                    val fullUrl =
-                        getString(R.string.removeDockerContainer).replace("{baseUrl}",
-                            globalVars.currentUser!!.serverUrl.removeSuffix("/"))
-                            .replace("{containerId}", selectedContainer.id)
-                            .replace("{endpointId}",
-                                globalVars.currentUser!!.currentEndpoint.id.toString())
-
-                    model.setStateEvent(MainStateEvent.DeleteContaier(
-                        globalVars.currentUser!!.jwt!!,
-                        fullUrl,
-                        globalVars.currentUser!!.isUsingApiKey,
-                        selectedContainer))
-                }
-                .show()
-
-            // Destructive confirm reads in the error role, and is not pre-focused.
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.apply {
-                setTextColor(MaterialColors.getColor(this,
-                    androidx.appcompat.R.attr.colorError))
-            }
-        }
-
-        binding.btnContainerDelete.root.setOnClickListener { confirmDelete() }
-        binding.btnContainerDelete.root.setOnLongClickListener {
-            confirmDelete()
-            true
-        }
-
-        subscribeObserver(model, globActivity, btnDeleteState)
+        subscribeObserver(model, globActivity)
     }
 
     private fun subscribeObserver(
         dataViewModel: DockerListerViewModel,
         mainActivity: MainActiviy,
-        btnDeleteState: BtnDeleteContainer,
     ) {
         dataViewModel.dataState.observe(viewLifecycleOwner, { ds ->
             when (ds) {
@@ -204,7 +149,6 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 }
                 is DataState.Error -> {
                     isDeletingNow = false
-                    btnDeleteState.changeBtnState(true)
 
                     mainActivity.showGenericSnack(requireContext(),
                         requireView(),
@@ -214,8 +158,6 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 }
                 is DataState.DeleteLoading -> {
                     isDeletingNow = true
-                    btnDeleteState.changeBtnState(false)
-                    binding.tvBtnRemoveContainerDescription.visibility = View.GONE
                 }
                 /** page-triggered start/stop/restart/pause round-trips — do NOT pop */
                 is DataState.CardLoading -> {

@@ -123,12 +123,16 @@ class DockerContainerAdapter(
         if (!show || series == null) return
 
         holder.chartView.setBackgroundMode(true)
-        // CPU on a fixed 0-100 axis so card-to-card height is comparable at a
-        // glance; a self-scaling axis would make an idle container look busy.
+        // A fixed 0-100 axis pinned every real container flat against the bottom
+        // edge - hosts idle in single-digit CPU, so the trend was drawn but
+        // unreadable. Scale to the series peak with headroom instead, floored at
+        // CHART_MIN_AXIS so an idle container still reads as flat rather than
+        // having its noise amplified to full height.
+        val peak = series.cpu.filter { !it.isNaN() }.maxOrNull() ?: 0f
         holder.chartView.setSeries(
             series.cpu,
             MaterialColors.getColor(holder.chartView, androidx.appcompat.R.attr.colorPrimary),
-            100f)
+            maxOf(peak * 1.25f, CHART_MIN_AXIS))
     }
 
     private fun bindAlert(holder: ContainerViewHolder, item: Kontainer) {
@@ -368,6 +372,17 @@ class DockerContainerAdapter(
         private const val PAYLOAD_STATS = "payload_stats"
         private const val PAYLOAD_ALERTS = "payload_alerts"
         private const val PAYLOAD_CHART = "payload_chart"
+
+        /**
+         * Lowest CPU% the card trend will scale to.
+         *
+         * Containers on a normal host live at 1-3% CPU, so the axis floor decides
+         * whether that range is readable at all: at 10f a 1% container is a tenth
+         * of the card height and looks idle. At 3f, 1% fills a third and 2% two
+         * thirds, which is the point of the chart. A truly idle container sits at
+         * 0.0% and still draws flat, so this does not manufacture activity.
+         */
+        private const val CHART_MIN_AXIS = 3f
         private const val MENU_START_STOP = 1
         private const val MENU_RESTART = 2
         private const val MENU_PAUSE = 3

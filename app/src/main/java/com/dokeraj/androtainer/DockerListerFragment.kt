@@ -42,7 +42,13 @@ import io.noties.markwon.AbstractMarkwonPlugin
 import io.noties.markwon.Markwon
 import io.noties.markwon.core.MarkwonTheme
 import io.noties.markwon.linkify.LinkifyPlugin
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -227,6 +233,20 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         }
 
         subscribeObservers(model, recyclerAdapter, globActivity)
+
+        // Keep sampling while the list is visible. Stats were previously fetched
+        // only on a list load, which is one sample per screen open - and the card
+        // trend needs two samples in distinct StatsHistoryStore slots before it
+        // will draw. That is why the charts never appeared with the setting on.
+        // The details screen already polls for exactly this reason.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(STATS_POLL_MS)
+                    callGetLiveStats(model)
+                }
+            }
+        }
     }
 
     private fun subscribeObservers(
@@ -604,11 +624,11 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         ascending: Boolean = globalVars.appSettings!!.sortAscending ?: true,
     ) {
         val fieldLabel = getString(when (field) {
-            KontainerSortField.NAME -> R.string.sort_by_name
-            KontainerSortField.UPTIME -> R.string.sort_by_uptime
-            KontainerSortField.CREATED -> R.string.sort_by_created
-            KontainerSortField.CPU -> R.string.sort_by_cpu
-            KontainerSortField.MEMORY -> R.string.sort_by_memory
+            KontainerSortField.NAME -> R.string.sort_short_name
+            KontainerSortField.UPTIME -> R.string.sort_short_uptime
+            KontainerSortField.CREATED -> R.string.sort_short_created
+            KontainerSortField.CPU -> R.string.sort_short_cpu
+            KontainerSortField.MEMORY -> R.string.sort_short_memory
         })
         binding.btnSort.text = getString(
             R.string.sort_button_label,
@@ -671,5 +691,10 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
             settings.sortAscending ?: true,
             latestStatsById,
         )
+    }
+
+    private companion object {
+        /** Matches StatsHistoryStore.SLOT_SECONDS so one poll fills one slot. */
+        const val STATS_POLL_MS = 30_000L
     }
 }

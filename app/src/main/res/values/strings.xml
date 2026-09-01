@@ -62,6 +62,13 @@
     <string name="sort_by_created" translatable="false">Created</string>
     <string name="sort_by_cpu" translatable="false">CPU usage</string>
     <string name="sort_by_memory" translatable="false">Memory usage</string>
+    <!-- Button labels are abbreviated: the full names overflow the sort button
+         and push the alert action off the row. The popup menu keeps the long form. -->
+    <string name="sort_short_name" translatable="false">Name</string>
+    <string name="sort_short_uptime" translatable="false">Up</string>
+    <string name="sort_short_created" translatable="false">New</string>
+    <string name="sort_short_cpu" translatable="false">CPU</string>
+    <string name="sort_short_memory" translatable="false">Mem</string>
     <string name="action_start" translatable="false">Start</string>
     <string name="action_stop" translatable="false">Stop</string>
     <string name="action_restart" translatable="false">Restart</string>

@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.dokeraj.androtainer.models.StatsHistory
 import com.dokeraj.androtainer.models.StatsSeries
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 
 /**
@@ -29,11 +30,18 @@ object StatsHistoryStore {
 
     private val TYPE = object : TypeToken<MutableMap<String, StatsSeries>>() {}.type
 
+    /**
+     * Gaps in sampling are stored as NaN (see [StatsSeries.append]), and stock
+     * Gson throws IllegalArgumentException rather than writing one - so the first
+     * gap crashed the app on save. Allow the special values it is asked to store.
+     */
+    private val gson: Gson = GsonBuilder().serializeSpecialFloatingPointValues().create()
+
     fun read(context: Context): MutableMap<String, StatsSeries> {
         val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
         val json = prefs.getString(PermaVals.STATS_HISTORY, null) ?: return mutableMapOf()
         return try {
-            Gson().fromJson<MutableMap<String, StatsSeries>>(json, TYPE) ?: mutableMapOf()
+            gson.fromJson<MutableMap<String, StatsSeries>>(json, TYPE) ?: mutableMapOf()
         } catch (e: Exception) {
             mutableMapOf()
         }
@@ -46,7 +54,7 @@ object StatsHistoryStore {
 
     private fun write(context: Context, map: Map<String, StatsSeries>) {
         val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
-        prefs.edit { putString(PermaVals.STATS_HISTORY, Gson().toJson(map)) }
+        prefs.edit { putString(PermaVals.STATS_HISTORY, gson.toJson(map)) }
     }
 
     /**
