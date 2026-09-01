@@ -3,6 +3,8 @@ package com.dokeraj.androtainer.models.retrofit
 import com.dokeraj.androtainer.models.KontainerFilterPref
 import com.dokeraj.androtainer.models.KontainerSortField
 import com.dokeraj.androtainer.models.KontainerStateFilter
+import com.dokeraj.androtainer.models.StackSortField
+import com.dokeraj.androtainer.models.StackStateFilter
 
 /** New fields are nullable for Gson backward-compat with persisted legacy JSON;
  * nulls are normalized to defaults in MainActiviy.initializeGlobalVar(). */
@@ -27,4 +29,8 @@ data class AppSettings(
     val cardCharts: Boolean? = null,
     /** derive the palette from the wallpaper on Android 12+ */
     val dynamicColor: Boolean? = null,
+    /** stack list: its own sort/filter, kept apart from the container list's */
+    val stackSortField: StackSortField? = null,
+    val stackSortAscending: Boolean? = null,
+    val stackStateFilters: List<StackStateFilter>? = null,
 )

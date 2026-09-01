@@ -52,7 +52,8 @@ class StacksViewModel @Inject constructor(
                         gitRedeployUrl = event.gitRedeployUrl,
                         updateUrl = event.updateUrl,
                         endpointId = event.endpointId,
-                        itemIndex = index)
+                        itemIndex = index,
+                        pullImage = event.pullImage)
                         .onEach { state -> _dataState.value = withList(state) }
                         .launchIn(viewModelScope)
                 }
@@ -98,6 +99,8 @@ sealed class StackStateEvent {
         val stackFileUrl: String,
         val gitRedeployUrl: String,
         val updateUrl: String,
+        /** re-pull images before recreating; false is the plain recreate */
+        val pullImage: Boolean = true,
     ) : StackStateEvent()
 
     data class StartStop(

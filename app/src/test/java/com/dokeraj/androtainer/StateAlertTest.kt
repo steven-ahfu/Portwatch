@@ -119,4 +119,31 @@ class StateAlertTest {
         s.append(101L, 11.0, 11.0)
         assertTrue(s.toHistory().hasCpu)
     }
+
+    /**
+     * NetworkMapper folds Docker's "dead" into ERRORED because ContainerStateType
+     * has no member for it, so an evaluator matching the literal "dead" could
+     * never fire. A dead container is exactly the case worth waking someone for.
+     */
+    @Test
+    fun `a container that goes dead is reported`() {
+        val state = AlertState()
+        val now = 1_000L
+        ThresholdEvaluator.evaluateStateTransition("web", "RUNNING", "Up 2 hours", state, now)
+
+        val alert = ThresholdEvaluator.evaluateStateTransition(
+            "web", "ERRORED", "Dead", state, now + 60)
+        assertNotNull(alert)
+    }
+
+    /** A container mid-deletion also maps to ERRORED, and is not news. */
+    @Test
+    fun `a container being removed is not reported as stopped`() {
+        val state = AlertState()
+        val now = 1_000L
+        ThresholdEvaluator.evaluateStateTransition("web", "RUNNING", "Up 2 hours", state, now)
+
+        assertNull(ThresholdEvaluator.evaluateStateTransition(
+            "web", "ERRORED", "Removal In Progress", state, now + 60))
+    }
 }

@@ -16,7 +16,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/usersCardHolderLayout"
-        android:background="@color/md_theme_surfaceContainerHighest">
+        android:background="@color/md_theme_surfaceContainerHighest"
+        android:paddingBottom="@dimen/space_2">
 
         <TextView
             android:id="@+id/tvCardUsername"
@@ -98,21 +99,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvLoggedUserWarrning" />
 
-        <Button
-            android:id="@+id/btnUserDelete"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginBottom="10dp"
-            android:width="110dp"
-            android:backgroundTint="@color/status_exited_container"
-            android:text="@string/delete"
-            android:textColor="@color/md_theme_onSurface"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvIsUserApiKey" />
-
+        <!--
+          No delete button lives on this row. Removing a saved account is a
+          once-in-a-blue-moon action, and a red DELETE on every card made it the
+          loudest thing on a screen whose job is just to list servers. It moved
+          to a long press, which the note above the list spells out.
+        -->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

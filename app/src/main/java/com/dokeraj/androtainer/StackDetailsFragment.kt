@@ -1,7 +1,9 @@
 package com.dokeraj.androtainer
 
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import android.view.View
+import android.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -124,7 +126,24 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
             adapter?.updateStats(stats ?: emptyMap())
         })
 
-        binding.btnStackRedeploy.setOnClickListener { confirmRedeploy(globalVars) }
+        binding.btnStackRedeploy.setOnClickListener { anchor ->
+            // Same two choices the list row offers, so the action means the same
+            // thing wherever it is reached from.
+            val popup = PopupMenu(
+                ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_AndroTainer_PopupMenu),
+                anchor)
+            popup.menu.add(0, MENU_REDEPLOY, 0, R.string.stack_redeploy)
+            popup.menu.add(0, MENU_REDEPLOY_PULL, 1, R.string.stack_redeploy_pull)
+            popup.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    MENU_REDEPLOY -> confirmRedeploy(globalVars, pullImage = false)
+                    MENU_REDEPLOY_PULL -> confirmRedeploy(globalVars, pullImage = true)
+                    else -> return@setOnMenuItemClickListener false
+                }
+                true
+            }
+            popup.show()
+        }
         loadStacks(globalVars)
     }
 
@@ -186,14 +205,14 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
         // is nothing to redeploy against - say why rather than showing a dead button.
         binding.tvStackUnmanaged.visibility = if (s == null) View.VISIBLE else View.GONE
         binding.btnStackRedeploy.visibility = if (s == null) View.GONE else View.VISIBLE
-        binding.btnStackRedeploy.text = getString(
-            if (s?.isGitBacked == true) R.string.stack_pull_redeploy else R.string.stack_redeploy)
+        // One label for both modes now: the menu behind it names them.
+        binding.btnStackRedeploy.text = getString(R.string.stack_redeploy)
         binding.btnStackRedeploy.isEnabled = s != null
 
         adapter?.submitList(containers.sortedBy { it.name })
     }
 
-    private fun confirmRedeploy(globalVars: GlobalApp) {
+    private fun confirmRedeploy(globalVars: GlobalApp, pullImage: Boolean) {
         val s = stack ?: return
         val user = globalVars.currentUser ?: return
         val base = user.serverUrl.removeSuffix("/")
@@ -202,13 +221,22 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
             .replace("{baseUrl}", base)
             .replace("{stackId}", s.id.toString())
 
+        val title = getString(
+            if (pullImage) R.string.stack_redeploy_title_pull else R.string.stack_redeploy_title,
+            s.name)
+        val body = getString(when {
+            s.isGitBacked && pullImage -> R.string.stack_redeploy_body_git_pull
+            s.isGitBacked -> R.string.stack_redeploy_body_git
+            pullImage -> R.string.stack_redeploy_body_pull
+            else -> R.string.stack_redeploy_body_file
+        })
+
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(getString(R.string.stack_redeploy_title, s.name))
-            .setMessage(getString(
-                if (s.isGitBacked) R.string.stack_redeploy_body_git
-                else R.string.stack_redeploy_body_file))
+            .setTitle(title)
+            .setMessage(body)
             .setNegativeButton(R.string.cancel) { d, _ -> d.dismiss() }
-            .setPositiveButton(R.string.stack_redeploy) { _, _ ->
+            .setPositiveButton(
+                if (pullImage) R.string.stack_redeploy_pull else R.string.stack_redeploy) { _, _ ->
                 setBusy(true)
                 stacksModel.setStateEvent(StackStateEvent.Redeploy(
                     jwt = user.jwt,
@@ -218,9 +246,15 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
                     stackUrl = url(R.string.getStack),
                     stackFileUrl = url(R.string.getStackFile),
                     gitRedeployUrl = url(R.string.redeployGitStack),
-                    updateUrl = url(R.string.updateStack)))
+                    updateUrl = url(R.string.updateStack),
+                    pullImage = pullImage))
             }
             .show()
+    }
+
+    private companion object {
+        const val MENU_REDEPLOY = 1
+        const val MENU_REDEPLOY_PULL = 2
     }
 
     override fun onDestroyView() {

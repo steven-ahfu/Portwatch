@@ -31,6 +31,8 @@ import com.dokeraj.androtainer.models.KontainerFilterPref
 import com.dokeraj.androtainer.models.KontainerSortField
 import com.dokeraj.androtainer.models.KontainerStateFilter
 import com.dokeraj.androtainer.models.LogSettings
+import com.dokeraj.androtainer.models.StackSortField
+import com.dokeraj.androtainer.models.StackStateFilter
 import com.dokeraj.androtainer.models.retrofit.AppSettings
 import com.google.android.material.snackbar.Snackbar
 import com.google.gson.Gson
@@ -101,6 +103,9 @@ class MainActiviy : AppCompatActivity() {
         notifyOnCleanExit: Boolean? = null,
         cardCharts: Boolean? = null,
         dynamicColor: Boolean? = null,
+        stackSortField: StackSortField? = null,
+        stackSortAscending: Boolean? = null,
+        stackStateFilters: List<StackStateFilter>? = null,
     ) {
         val global = (this.application as GlobalApp)
 
@@ -125,7 +130,10 @@ class MainActiviy : AppCompatActivity() {
             notifyOnUnhealthy = notifyOnUnhealthy ?: global.appSettings!!.notifyOnUnhealthy,
             notifyOnCleanExit = notifyOnCleanExit ?: global.appSettings!!.notifyOnCleanExit,
             cardCharts = cardCharts ?: global.appSettings!!.cardCharts,
-            dynamicColor = dynamicColor ?: global.appSettings!!.dynamicColor)
+            dynamicColor = dynamicColor ?: global.appSettings!!.dynamicColor,
+            stackSortField = stackSortField ?: global.appSettings!!.stackSortField,
+            stackSortAscending = stackSortAscending ?: global.appSettings!!.stackSortAscending,
+            stackStateFilters = stackStateFilters ?: global.appSettings!!.stackStateFilters)
         // set app settings to global var
         global.appSettings = appSettings
 
@@ -323,7 +331,10 @@ class MainActiviy : AppCompatActivity() {
             notifyOnUnhealthy = rawAppSettings.notifyOnUnhealthy ?: true,
             notifyOnCleanExit = rawAppSettings.notifyOnCleanExit ?: false,
             cardCharts = rawAppSettings.cardCharts ?: true,
-            dynamicColor = rawAppSettings.dynamicColor ?: true)
+            dynamicColor = rawAppSettings.dynamicColor ?: true,
+            stackSortField = rawAppSettings.stackSortField ?: StackSortField.NAME,
+            stackSortAscending = rawAppSettings.stackSortAscending ?: true,
+            stackStateFilters = rawAppSettings.stackStateFilters ?: emptyList())
 
         val lastUsedCred: Credential? = getLatestActivityUser(credentials)
 
@@ -347,12 +358,22 @@ class MainActiviy : AppCompatActivity() {
         }
     }
 
-    /** (re)schedule or cancel the periodic stats monitor to match saved thresholds */
+    /**
+     * (re)schedule or cancel the periodic monitor.
+     *
+     * State alerts (exit / unhealthy) are the reason this checks more than the
+     * threshold list. The worker itself already runs on either trigger, but this
+     * used to cancel the work outright whenever no CPU/memory threshold existed
+     * - so for anyone who only wanted "tell me when something dies", nothing was
+     * ever scheduled and no notification could arrive.
+     */
     fun syncMonitorWork() {
         val workManager = WorkManager.getInstance(this)
         val thresholds = MonitorStore.readThresholds(this)
+        val stateAlertsOn =
+            (this.application as GlobalApp).appSettings?.stateAlertsEnabled ?: true
 
-        if (thresholds.isEmpty()) {
+        if (thresholds.isEmpty() && !stateAlertsOn) {
             workManager.cancelUniqueWork(StatsMonitorWorker.UNIQUE_WORK_NAME)
             return
         }

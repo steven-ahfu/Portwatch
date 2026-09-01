@@ -6,7 +6,6 @@ import android.graphics.BlendModeColorFilter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
@@ -17,7 +16,15 @@ import com.dokeraj.androtainer.R
 import com.dokeraj.androtainer.databinding.UsersCardItemBinding
 import com.dokeraj.androtainer.dialogs.DeleteCurrentUserDiag
 import com.dokeraj.androtainer.models.Credential
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
+/**
+ * Saved servers/accounts.
+ *
+ * Removal is a long press, not a button: it is a rare, irreversible action, and
+ * a delete control repeated down every row dominated a screen that mostly just
+ * needs to be read. The note above the list says so, so it is not a secret.
+ */
 class ManageUsersAdapter(
     private var credentials: List<Credential>,
     val curLoggedUserKey: String,
@@ -41,7 +48,6 @@ class ManageUsersAdapter(
 
         holder.tvServerUrl.text = currentItem.serverUrl
         holder.tvUsername.text = currentItem.username
-        holder.btnDelete.visibility = View.VISIBLE
 
         holder.cardHolderLayout.background.colorFilter =
             BlendModeColorFilter(ContextCompat.getColor(context,
@@ -55,16 +61,28 @@ class ManageUsersAdapter(
         holder.tvApiUser.visibility = if (currentItem.isUsingApiKey) View.VISIBLE else View.GONE
 
 
-        holder.btnDelete.setOnClickListener {
+        holder.itemView.setOnLongClickListener {
             if (mainActivity.isUserCurrentlyLoggedIn(currentItem)) {
-                val dialog = DeleteCurrentUserDiag(currentItem)
-                dialog.show(fragmentManager, "Choose wisely")
+                // The logged-in account gets its own dialog: deleting it also
+                // logs you out and sends you back to the login screen.
+                DeleteCurrentUserDiag(currentItem).show(fragmentManager, "Choose wisely")
             } else {
-                removeUser(currentItem, position)
-                mainActivity.deleteUser(currentItem)
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(context.getString(R.string.users_delete_title, currentItem.username))
+                    .setMessage(R.string.users_delete_body)
+                    .setNegativeButton(R.string.cancel) { d, _ -> d.dismiss() }
+                    .setPositiveButton(R.string.delete) { _, _ ->
+                        val index = credentials.indexOfFirst {
+                            "${it.serverUrl}.${it.username}" ==
+                                "${currentItem.serverUrl}.${currentItem.username}"
+                        }
+                        if (index >= 0) removeUser(currentItem, index)
+                        mainActivity.deleteUser(currentItem)
+                    }
+                    .show()
             }
+            true
         }
-
     }
 
     override fun getItemCount() = credentials.size
@@ -76,7 +94,6 @@ class ManageUsersAdapter(
         val tvServerUrl: TextView = binding.tvServerUrl
         val tvUsername: TextView = binding.tvCardUsername
         val tvCurrentUser: TextView = binding.tvLoggedUserWarrning
-        val btnDelete: Button = binding.btnUserDelete
         val cardHolderLayout: ConstraintLayout = binding.usersCardHolderLayout
         val tvApiUser: TextView = binding.tvIsUserApiKey
     }

@@ -78,42 +78,70 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
-            <com.google.android.material.button.MaterialButtonGroup
-                android:id="@+id/bgContainerActions"
-                android:layout_width="wrap_content"
+            <!--
+              The action row scrolls sideways. Five actions cannot fit across a
+              360dp screen, and clipping the last one is worse than letting the
+              row slide. fillViewport keeps it centred whenever it does fit.
+            -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/space_3">
+                android:layout_marginTop="@dimen/space_3"
+                android:fillViewport="true"
+                android:scrollbars="none">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnActionStartStop"
-                    style="@style/Widget.Material3Expressive.Button.TonalButton"
+                <com.google.android.material.button.MaterialButtonGroup
+                    android:id="@+id/bgContainerActions"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/action_start" />
+                    android:gravity="center">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnActionRestart"
-                    style="@style/Widget.Material3Expressive.Button.TonalButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/action_restart" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActionStartStop"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/action_start" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnActionPause"
-                    style="@style/Widget.Material3Expressive.Button.TonalButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/action_pause" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActionRestart"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/action_restart" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnActionAlerts"
-                    style="@style/Widget.Material3Expressive.Button.TonalButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/action_alerts"
-                    app:icon="@drawable/ic_bell" />
-            </com.google.android.material.button.MaterialButtonGroup>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActionPause"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/action_pause" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActionLogs"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/action_logs" />
+
+                    <!--
+                      Icon only: the word "Alerts" cost more width than it earned,
+                      and on a small screen it was pushing the row off the edge.
+                    -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActionAlerts"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/action_alerts_desc"
+                        android:minWidth="@dimen/min_touch_target"
+                        android:paddingStart="@dimen/space_3"
+                        android:paddingEnd="@dimen/space_3"
+                        app:icon="@drawable/ic_bell"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+                </com.google.android.material.button.MaterialButtonGroup>
+            </HorizontalScrollView>
 
             <!-- ===================== Live stats ===================== -->
             <com.google.android.material.card.MaterialCardView

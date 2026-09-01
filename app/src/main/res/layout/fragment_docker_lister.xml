@@ -275,14 +275,23 @@
                     app:boxStrokeWidth="0dp"
                     app:boxStrokeWidthFocused="0dp">
 
+                    <!--
+                      Padding is overridden because the filled-box edit text ships
+                      with a tall top inset to park a floating label in. With
+                      hintEnabled="false" nothing ever floats there, so that inset
+                      just pushed the typed text below the centre of the pill.
+                    -->
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etSearchTerm"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:hint="@string/search_hint"
                         android:importantForAutofill="no"
                         android:inputType="textNoSuggestions"
-                        android:maxLines="1" />
+                        android:maxLines="1"
+                        android:paddingTop="@dimen/space_3"
+                        android:paddingBottom="@dimen/space_3" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <androidx.recyclerview.widget.RecyclerView

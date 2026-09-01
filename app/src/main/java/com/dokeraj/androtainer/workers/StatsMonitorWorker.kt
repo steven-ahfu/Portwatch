@@ -193,6 +193,10 @@ class StatsMonitorWorker @AssistedInject constructor(
             MonitorStore.writeCpuBaselines(applicationContext, updatedBaselines)
 
             MonitorStore.writeAlertState(applicationContext, state)
+            // Only after the list call came back: the alerts screen shows this as
+            // "last background check", and a run that never reached Portainer is
+            // not a check that proves anything.
+            MonitorStore.writeLastRunMillis(applicationContext, nowMillis)
             Result.success()
         } catch (e: Exception) {
             Result.retry()

@@ -8,5 +8,8 @@ object PermaVals {
     const val CONTAINER_THRESHOLDS = "CONTAINER_THRESHOLDS"
     const val ALERT_STATE = "ALERT_STATE"
     const val STATS_HISTORY = "STATS_HISTORY"
-const val CPU_BASELINES = "CPU_BASELINES"
+    const val CPU_BASELINES = "CPU_BASELINES"
+
+    /** epoch millis of the last StatsMonitorWorker run that reached the server */
+    const val MONITOR_LAST_RUN = "MONITOR_LAST_RUN"
 }

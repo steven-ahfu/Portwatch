@@ -57,14 +57,14 @@ class GlobalApp : Application(), Configuration.Provider {
     }
 
     /**
-     * Material You, plus harmonized status colours.
+     * Material You, plus harmonized status colors.
      *
      * Read straight from prefs rather than [appSettings]: MainActiviy hydrates
      * that in its own onCreate, which runs after this.
      *
      * HarmonizedColors is the part that matters for a monitoring app. Running,
-     * unhealthy and exited must stay recognisably green/amber/red under any
-     * wallpaper-derived palette, so they are declared as custom colours and
+     * unhealthy and exited must stay recognizably green/amber/red under any
+     * wallpaper-derived palette, so they are declared as custom colors and
      * nudged toward the active primary rather than being replaced by it.
      */
     private fun applyDynamicColor() {

@@ -8,7 +8,9 @@
     <string name="navigation_drawer_close">Close Navigation Drawer</string>
     <string name="container_logo">Container Logo</string>
     <string name="about_app">**AndroTainer** is an open source app. This *SERVICE* is provided by Dokeraj at no cost and is intended for use as is.\nSource code can be found here: https://github.com/steven-ahfu/AndroTainer\n\n`Current version: %1$s`</string>
-    <string name="users_manage_note">`ANY DELETED CREDENTIAL WILL ONLY BE REMOVED FROM ANDROTAINER`\n\nPro tip: You can find the stored credentials by swiping right on the login screen.</string>
+    <string name="users_manage_note">`LONG PRESS AN ACCOUNT TO REMOVE IT` — it is only removed from AndroTainer, never from Portainer.\n\nPro tip: You can find the stored credentials by swiping right on the login screen.</string>
+    <string name="users_delete_title" translatable="false">Remove %1$s?</string>
+    <string name="users_delete_body" translatable="false">Forgets this saved account on this device. Nothing changes on the Portainer server.</string>
     <string name="dialogWarning">If `CONTINUE` is chosen, you will be logged out and pushed back to the login screen.</string>
     <string name="hiddenHeader">Hidden Functionalities</string>
     <string name="hiddenExplanations">`Container actions` - Long press a container card to start, stop, restart, pause, unpause, or open logs.\n\n`Search containers` - Use the container name field above the list.\n\n`Sort live usage` - Choose CPU usage or Memory usage from the sort menu.\n\n`Change refresh time for logs` - Long press the **Auto Refresh** button.</string>
@@ -75,9 +77,10 @@
     <string name="action_pause" translatable="false">Pause</string>
     <string name="action_unpause" translatable="false">Unpause</string>
     <string name="action_open_logs" translatable="false">Open logs</string>
+    <string name="action_logs" translatable="false">Logs</string>
     <string name="live_stats_title" translatable="false">Live Stats</string>
     <string name="stats_unavailable" translatable="false">Stats unavailable</string>
-    <string name="action_alerts" translatable="false">Alerts</string>
+    <string name="action_alerts_desc" translatable="false">Alerts for this container</string>
     <string name="threshold_explainer" translatable="false">Get a notification when this container exceeds a limit. CPU alerts need 3 consecutive polls over the limit; memory alerts fire immediately. Leave a field blank for no alert.</string>
     <string name="threshold_cpu_hint" translatable="false">CPU limit</string>
     <string name="threshold_mem_hint" translatable="false">Memory limit</string>
@@ -200,7 +203,6 @@
     <string name="stacks_title" translatable="false">Stacks</string>
     <string name="stacks_empty" translatable="false">No stacks on this environment.</string>
     <string name="stack_redeploy" translatable="false">Redeploy</string>
-    <string name="stack_pull_redeploy" translatable="false">Pull &amp; redeploy</string>
     <string name="stack_summary" translatable="false">%1$d of %2$d running</string>
     <string name="stack_inactive" translatable="false">inactive</string>
     <string name="stack_git" translatable="false">git</string>
@@ -247,13 +249,52 @@
     <string name="filter_desc_stack" translatable="false">a stack filter</string>
     <string name="filter_desc_alerts" translatable="false">the alerts filter</string>
     <string name="filter_desc_search" translatable="false">your search</string>
+    <!-- stacks: filter / sort / search -->
+    <string name="stacks_search_hint" translatable="false">Search stack name</string>
+    <string name="stacks_filter_state" translatable="false">State</string>
+    <string name="stacks_filter_state_count" translatable="false">State · %1$d</string>
+    <string name="stacks_filter_running" translatable="false">Running</string>
+    <string name="stacks_filter_partial" translatable="false">Partial</string>
+    <string name="stacks_filter_stopped" translatable="false">Stopped</string>
+    <string name="stacks_filter_unhealthy" translatable="false">Unhealthy</string>
+    <string name="stacks_filter_inactive" translatable="false">Inactive</string>
+    <string name="stacks_filter_unmanaged" translatable="false">Unmanaged</string>
+    <string name="stacks_sort" translatable="false">Sort stacks</string>
+    <string name="stacks_sort_by_name" translatable="false">Name</string>
+    <string name="stacks_sort_by_containers" translatable="false">Container count</string>
+    <string name="stacks_sort_by_running" translatable="false">Running count</string>
+    <string name="stacks_sort_by_updated" translatable="false">Last deploy</string>
+    <string name="stacks_sort_short_name" translatable="false">Name</string>
+    <string name="stacks_sort_short_containers" translatable="false">Size</string>
+    <string name="stacks_sort_short_running" translatable="false">Run</string>
+    <string name="stacks_sort_short_updated" translatable="false">Deploy</string>
+    <string name="stacks_empty_filtered" translatable="false">No stack matches the current filters.</string>
+    <string name="stack_actions_desc" translatable="false">Redeploy this stack</string>
+    <string name="stack_redeploy_pull" translatable="false">Redeploy &amp; pull images</string>
+    <string name="stack_redeploy_body_pull" translatable="false">Pulls the newest image for every service before recreating them. Running containers will restart.</string>
+    <string name="stack_redeploy_body_git_pull" translatable="false">Pulls the latest commit AND the newest images, then recreates the services. Running containers will restart.</string>
+    <string name="stack_redeploy_title_pull" translatable="false">Redeploy %1$s and pull?</string>
+
+    <!-- alerts: is any of this actually reaching the phone -->
+    <string name="alerts_delivery" translatable="false">Delivery</string>
+    <string name="alerts_test" translatable="false">Send a test notification</string>
+    <string name="alerts_test_title" translatable="false">AndroTainer test alert</string>
+    <string name="alerts_test_body" translatable="false">If you can read this, notifications are getting through.</string>
+    <string name="alerts_test_sent" translatable="false">Test notification sent</string>
+    <string name="alerts_blocked" translatable="false">Notifications are turned off for AndroTainer, so no alert can reach you.</string>
+    <string name="alerts_blocked_action" translatable="false">Turn on</string>
+    <string name="alerts_last_check" translatable="false">Last background check: %1$s</string>
+    <string name="alerts_last_check_never" translatable="false">Last background check: not yet run</string>
+    <string name="alerts_check_every" translatable="false">Checks run about every %1$d min while the phone has a network.</string>
+    <string name="alerts_jwt_expiry" translatable="false">You are signed in with a username and password, so background checks stop about 8 hours after each sign-in until you open the app again. An API key login does not expire.</string>
+
     <!-- settings -->
     <string name="settings_title" translatable="false">Settings</string>
     <string name="settings_appearance" translatable="false">Appearance</string>
     <string name="settings_data" translatable="false">Data</string>
     <string name="settings_card_charts" translatable="false">Trend behind cards</string>
     <string name="settings_card_charts_body" translatable="false">Draws recent CPU usage faintly behind each container and stack card.</string>
-    <string name="settings_dynamic_color" translatable="false">Dynamic colour</string>
+    <string name="settings_dynamic_color" translatable="false">Dynamic color</string>
     <string name="settings_dynamic_color_body" translatable="false">Derive the palette from your wallpaper. Off uses the built-in Rose Pine palette.</string>
     <string name="settings_dynamic_color_unavailable" translatable="false">Needs Android 12 or newer. Using the built-in Rose Pine palette.</string>
     <string name="settings_clear_history" translatable="false">Clear trend history</string>

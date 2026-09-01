@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/stackSortByName"
+        android:title="@string/stacks_sort_by_name" />
+    <item
+        android:id="@+id/stackSortByContainers"
+        android:title="@string/stacks_sort_by_containers" />
+    <item
+        android:id="@+id/stackSortByRunning"
+        android:title="@string/stacks_sort_by_running" />
+    <item
+        android:id="@+id/stackSortByUpdated"
+        android:title="@string/stacks_sort_by_updated" />
+</menu>

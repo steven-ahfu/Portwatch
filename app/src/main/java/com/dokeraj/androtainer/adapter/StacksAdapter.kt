@@ -1,8 +1,10 @@
 package com.dokeraj.androtainer.adapter
 
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -17,6 +19,8 @@ import com.dokeraj.androtainer.util.RelativeTime
 
 class StacksAdapter(
     private val onOpen: (StackWithContainers) -> Unit,
+    /** second argument: pull images first. Null callback hides the row action. */
+    private val onRedeploy: ((StackWithContainers, Boolean) -> Unit)? = null,
 ) : ListAdapter<StackWithContainers, StacksAdapter.StackViewHolder>(DIFF) {
 
     /** Names of stacks with a redeploy in flight. */
@@ -140,6 +144,23 @@ class StacksAdapter(
         }
 
         b.cardStack.setOnClickListener { onOpen(item) }
+
+        b.btnStackRedeploy.setOnClickListener { anchor ->
+            val popup = PopupMenu(
+                ContextThemeWrapper(ctx, R.style.ThemeOverlay_AndroTainer_PopupMenu), anchor)
+            popup.menu.add(0, MENU_REDEPLOY, 0, R.string.stack_redeploy)
+            popup.menu.add(0, MENU_REDEPLOY_PULL, 1, R.string.stack_redeploy_pull)
+            popup.setOnMenuItemClickListener { menuItem ->
+                when (menuItem.itemId) {
+                    MENU_REDEPLOY -> onRedeploy?.invoke(item, false)
+                    MENU_REDEPLOY_PULL -> onRedeploy?.invoke(item, true)
+                    else -> return@setOnMenuItemClickListener false
+                }
+                true
+            }
+            popup.show()
+        }
+
         bindBusy(holder, item)
         bindChart(holder, item)
     }
@@ -160,14 +181,27 @@ class StacksAdapter(
                 androidx.appcompat.R.attr.colorPrimary))
     }
 
+    /**
+     * Spinner and action button share the slot rather than sitting side by side:
+     * a live redeploy button next to a spinner invites a second redeploy of a
+     * stack that is already mid-redeploy.
+     *
+     * A compose project Portainer does not manage has no stack id and nothing to
+     * redeploy against, so it never gets the button at all.
+     */
     private fun bindBusy(holder: StackViewHolder, item: StackWithContainers) {
-        holder.binding.piStackBusy.visibility =
-            if (item.name in busy) View.VISIBLE else View.GONE
+        val working = item.name in busy
+        holder.binding.piStackBusy.visibility = if (working) View.VISIBLE else View.GONE
+        holder.binding.btnStackRedeploy.visibility =
+            if (!working && onRedeploy != null && item.stack != null) View.VISIBLE else View.GONE
     }
 
     private companion object {
         const val PAYLOAD_BUSY = "payload_busy"
         const val PAYLOAD_CHART = "payload_chart"
+
+        const val MENU_REDEPLOY = 1
+        const val MENU_REDEPLOY_PULL = 2
 
         val DIFF = object : DiffUtil.ItemCallback<StackWithContainers>() {
             override fun areItemsTheSame(a: StackWithContainers, b: StackWithContainers) =

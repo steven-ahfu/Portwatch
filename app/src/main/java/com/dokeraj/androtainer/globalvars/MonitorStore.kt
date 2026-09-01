@@ -86,6 +86,23 @@ object MonitorStore {
         prefs.edit { putString(PermaVals.ALERT_STATE, Gson().toJson(state)) }
     }
 
+    /**
+     * When the background monitor last completed a poll.
+     *
+     * Written by the worker and read by the alerts screen: without it there is
+     * no way to tell "nothing has gone wrong" from "nothing has ever run", which
+     * is the only question that matters when someone doubts their notifications.
+     */
+    fun readLastRunMillis(context: Context): Long {
+        val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
+        return prefs.getLong(PermaVals.MONITOR_LAST_RUN, 0L)
+    }
+
+    fun writeLastRunMillis(context: Context, millis: Long) {
+        val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
+        prefs.edit { putLong(PermaVals.MONITOR_LAST_RUN, millis) }
+    }
+
     /** replicates MainActiviy.initializeGlobalVar(): freshest persisted credential
      * (max lastActivity), read through the tolerant CredentialDeserializer */
     fun readCurrentCredential(context: Context): Credential? {

@@ -2,10 +2,10 @@
 <!--
   Stack row.
 
-  No action button here: redeploy restarts services, and a destructive-ish
-  control repeated down a scrolling list is easy to hit by accident. It lives on
-  the stack page instead, behind a confirmation. The row is for scanning, so the
-  space goes to metadata.
+  The one action here opens a menu rather than firing: redeploy restarts
+  services, and a single-tap control repeated down a scrolling list is easy to
+  hit by accident. Menu, then a confirmation dialog, then it runs. Everything
+  else on the row is for scanning.
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -101,6 +101,17 @@
                     app:indicatorSize="18dp"
                     app:trackThickness="2dp"
                     tools:visibility="visible" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStackRedeploy"
+                    style="@style/Widget.Material3Expressive.Button.IconButton"
+                    android:layout_width="@dimen/min_touch_target"
+                    android:layout_height="@dimen/min_touch_target"
+                    android:layout_marginStart="@dimen/space_1"
+                    android:contentDescription="@string/stack_actions_desc"
+                    app:icon="@drawable/ic_redeploy"
+                    app:iconSize="@dimen/icon_size_small"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <com.google.android.material.textview.MaterialTextView

@@ -45,6 +45,11 @@ class StacksRepo(
      * whatever the list returned: `Env` must be echoed back verbatim or the
      * stack's environment is wiped, and a private git repo needs the credential
      * id that only the detail response carries.
+     *
+     * @param pullImage re-pull every service image before recreating. Off is the
+     *   cheap redeploy - it recreates from what is already on the host, which is
+     *   what you want after an env change and is a great deal faster on a stack
+     *   of large images. On is how you actually pick up a new `:latest`.
      */
     suspend fun redeployStack(
         jwt: String?,
@@ -55,6 +60,7 @@ class StacksRepo(
         updateUrl: String,
         endpointId: Int,
         itemIndex: Int,
+        pullImage: Boolean = true,
     ): Flow<DataState<List<Stack>>> = flow {
         emit(DataState.CardLoading(listOf<Stack>(), itemIndex))
         try {
@@ -69,7 +75,7 @@ class StacksRepo(
                 val body = GitRedeployBody(
                     env = env,
                     prune = false,
-                    pullImage = true,
+                    pullImage = pullImage,
                     repositoryAuthentication = credentialId > 0,
                     repositoryGitCredentialID = credentialId)
                 if (!isUsingApiKey)
@@ -84,7 +90,7 @@ class StacksRepo(
                     stackFileContent = file.stackFileContent,
                     env = env,
                     prune = false,
-                    pullImage = true)
+                    pullImage = pullImage)
                 if (!isUsingApiKey) retrofit.updateStack(jwt, updateUrl, endpointId, body)
                 else retrofit.updateStackApiKey(jwt, updateUrl, endpointId, body)
             }

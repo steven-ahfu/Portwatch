@@ -121,7 +121,22 @@ object ThresholdEvaluator {
         // the first time monitoring runs.
         if (previous == null || previous == currentState) return null
         if (!previous.equals("running", true)) return null
-        if (!currentState.equals("exited", true) && !currentState.equals("dead", true)) return null
+
+        /*
+         * ContainerStateType has no DEAD member: NetworkMapper folds every state
+         * it cannot parse - dead, removing - into ERRORED. So the old check for
+         * the literal "dead" matched a string the mapper can never produce, and
+         * a container that died was silently never reported.
+         *
+         * Bare ERRORED is too broad to accept on its own, because "removing" is
+         * also in there and a container the user is deliberately deleting is not
+         * news. The status text separates them: Docker prints "Dead" for the
+         * first and "Removal In Progress" for the second.
+         */
+        val stopped = currentState.equals("exited", true) ||
+            (currentState.equals("errored", true) &&
+                statusText.trimStart().startsWith("Dead", ignoreCase = true))
+        if (!stopped) return null
 
         val code = EXIT_CODE.find(statusText)?.groupValues?.get(1)?.toIntOrNull()
         if (code == 0 && !notifyOnCleanExit) return null

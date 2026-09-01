@@ -36,7 +36,7 @@ class AppLaunchSmokeTest {
     }
 
     /**
-     * The specific regression: anything resolving Material colour attributes must
+     * The specific regression: anything resolving Material color attributes must
      * be given a themed context. Guards the fix directly, not just its symptom.
      */
     @Test

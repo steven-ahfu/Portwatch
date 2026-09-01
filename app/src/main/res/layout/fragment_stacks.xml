@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stacks.
+
+  The filter / sort / search row is a deliberate copy of the container list's,
+  down to the button styles: the two screens are the same kind of list and the
+  controls should not have to be relearned when you move between them.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -16,12 +23,90 @@
         app:title="@string/stacks_title"
         app:titleTextAppearance="?attr/textAppearanceTitleLarge" />
 
+    <LinearLayout
+        android:id="@+id/llStackControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@+id/tbStacks">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_2">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStackFilterState"
+                style="@style/kontainerFilterButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/stacks_filter_state"
+                app:icon="@drawable/ic_arrow_drop_down" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStackSort"
+                style="@style/kontainerSortButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/stacks_sort"
+                android:text="@string/stacks_sort_by_name"
+                android:textAllCaps="false"
+                app:icon="@drawable/ic_sort"
+                app:iconGravity="textStart" />
+        </LinearLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/llStackSearch"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_marginTop="4dp"
+            android:hint="@string/stacks_search_hint"
+            app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
+            app:boxCornerRadiusBottomEnd="28dp"
+            app:boxCornerRadiusBottomStart="28dp"
+            app:boxCornerRadiusTopEnd="28dp"
+            app:boxCornerRadiusTopStart="28dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="0dp"
+            app:endIconMode="clear_text"
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_search"
+            app:startIconTint="?attr/colorOnSurfaceVariant">
+
+            <!--
+              Symmetric padding, for the same reason as the container search: the
+              filled box reserves a top inset for a floating label that
+              hintEnabled="false" means will never appear.
+            -->
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etStackSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:hint="@string/stacks_search_hint"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions"
+                android:maxLines="1"
+                android:paddingTop="@dimen/space_3"
+                android:paddingBottom="@dimen/space_3" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/srlStacks"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tbStacks">
+        app:layout_constraintTop_toBottomOf="@+id/llStackControls">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvStacks"
@@ -38,10 +123,10 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:paddingHorizontal="@dimen/space_8"
+        android:paddingTop="@dimen/space_8"
         android:text="@string/stacks_empty"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tbStacks" />
+        app:layout_constraintTop_toBottomOf="@+id/llStackControls" />
 </androidx.constraintlayout.widget.ConstraintLayout>

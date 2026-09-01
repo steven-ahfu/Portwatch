@@ -240,6 +240,21 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 isPause = isPause))
         }
 
+        binding.btnActionLogs.setOnClickListener {
+            /**
+             * dataState is shared with the list screen and this fragment pops
+             * itself on Success, so park it on None first: coming back from the
+             * log view re-observes and would otherwise replay whatever was left
+             * there and bounce the user out.
+             */
+            model.setStateEvent(MainStateEvent.SetNone)
+            findNavController().navigate(
+                DockerContainerDetailsFragmentDirections
+                    .actionDockerContainerDetailsFragmentToDockerLogging(
+                        selectedContainer.id,
+                        selectedContainer.name))
+        }
+
         binding.btnActionAlerts.setOnClickListener {
             ThresholdDialog(selectedContainer.name, latestStats?.cpuPct, latestStats?.memUsedMib)
                 .show(parentFragmentManager, "Container Thresholds")
