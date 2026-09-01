@@ -6,12 +6,12 @@
     <RelativeLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:background="@color/dis4">
+        android:background="@color/md_theme_surfaceContainerHigh">
         <TextView
             android:id="@+id/tvLoggingItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/loggingText"
+            android:textColor="@color/log"
             android:layout_marginTop="1dp"
             android:layout_marginBottom="2dp"
             android:text="@string/log_template"/>
@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="0.5dp"
             android:layout_below="@+id/tvLoggingItem"
-            android:backgroundTint="@color/dis6"
+            android:backgroundTint="@color/md_theme_onSurfaceVariant"
             android:backgroundTintMode="add"
             android:background="?android:attr/listDivider" />
 

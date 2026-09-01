@@ -44,11 +44,16 @@ jobs:
           if-no-files-found: error
 
       - name: Create Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        # This fork's default branch is main. The condition said master -
+        # inherited from upstream - so this step had never once run.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: ncipollo/release-action@v1
         with:
           tag: "latest"
           name: "latest"
+          # Stays a prerelease so Obtainium, which defaults to stable
+          # releases only, offers the signed versioned build instead of this
+          # rolling debug one.
           prerelease: true
           artifacts: builds/AndroTainer_v*-debug.apk
           token: ${{ secrets.GITHUB_TOKEN }}

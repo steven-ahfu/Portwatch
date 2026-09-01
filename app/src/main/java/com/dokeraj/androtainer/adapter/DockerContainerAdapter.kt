@@ -20,8 +20,14 @@ import com.dokeraj.androtainer.databinding.DockerCardItemBinding
 import com.dokeraj.androtainer.globalvars.GlobalApp
 import com.dokeraj.androtainer.models.ContainerActionType
 import com.dokeraj.androtainer.models.ContainerStateType
+import com.dokeraj.androtainer.models.HealthState
+import com.dokeraj.androtainer.models.StatsSeries
+import com.dokeraj.androtainer.view.SparklineView
+import com.google.android.material.color.MaterialColors
 import com.dokeraj.androtainer.models.Kontainer
 import com.dokeraj.androtainer.models.KontainerStats
+import com.dokeraj.androtainer.util.PortFormatter
+import com.dokeraj.androtainer.util.StatusFormatter
 import com.google.android.material.card.MaterialCardView
 import com.dokeraj.androtainer.viewmodels.DockerListerViewModel
 import com.dokeraj.androtainer.viewmodels.MainStateEvent
@@ -35,11 +41,40 @@ class DockerContainerAdapter(
     private val endpointId: Int,
     private val globalApp: GlobalApp,
     private val context: Context,
-    private val frag: DockerListerFragment,
+    /** Null when hosted somewhere other than the container list (e.g. a stack page). */
+    private val frag: DockerListerFragment?,
     private val dataViewModel: DockerListerViewModel,
+    /** Overrides navigation when the adapter is not hosted by the lister. */
+    private val onOpenContainer: ((Kontainer) -> Unit)? = null,
+    /** Redundant on a stack page, where every row belongs to the same stack. */
+    private val showStackTag: Boolean = true,
 ) : ListAdapter<Kontainer, DockerContainerAdapter.ContainerViewHolder>(KontainerDiffCallback()) {
 
     private var statsById: Map<String, KontainerStats> = emptyMap()
+    private var alertNames: Set<String> = emptySet()
+    private var history: Map<String, StatsSeries> = emptyMap()
+    private var chartsEnabled: Boolean = true
+
+    /**
+     * Trend data for the background charts.
+     *
+     * Passed in wholesale rather than read per-bind: the history lives in
+     * SharedPreferences as one JSON blob, and deserializing it 70 times per
+     * scroll frame would be indefensible.
+     */
+    fun updateHistory(series: Map<String, StatsSeries>, enabled: Boolean) {
+        if (series == history && enabled == chartsEnabled) return
+        history = series
+        chartsEnabled = enabled
+        notifyItemRangeChanged(0, itemCount, PAYLOAD_CHART)
+    }
+
+    /** Lowercased names of containers with a threshold alert configured. */
+    fun updateAlerts(names: Set<String>) {
+        if (names == alertNames) return
+        alertNames = names
+        notifyItemRangeChanged(0, itemCount, PAYLOAD_ALERTS)
+    }
 
     /** push fresh stats and rebind only the stats line (payload avoids card flicker) */
     fun updateStats(stats: Map<String, KontainerStats>) {
@@ -54,6 +89,10 @@ class DockerContainerAdapter(
     ) {
         if (payloads.contains(PAYLOAD_STATS)) {
             bindStats(holder, getItem(position))
+        } else if (payloads.contains(PAYLOAD_ALERTS)) {
+            bindAlert(holder, getItem(position))
+        } else if (payloads.contains(PAYLOAD_CHART)) {
+            bindChart(holder, getItem(position))
         } else {
             super.onBindViewHolder(holder, position, payloads)
         }
@@ -67,10 +106,40 @@ class DockerContainerAdapter(
         holder.cardStatsView.visibility = View.VISIBLE
         val stats = statsById[item.id]
         holder.cardStatsView.text = if (stats != null)
-            String.format(Locale.US, "CPU %.1f%%   •   Memory %.0f MiB (%.1f%%)",
-                stats.cpuPct, stats.memUsedMib, stats.memPct)
+            StatusFormatter.cardStats(stats.cpuPct, stats.memUsedMib)
         else
-            "CPU —   •   Memory —"
+            StatusFormatter.STATS_PENDING
+    }
+
+    /**
+     * Ports are bound independently of the stats row on purpose: stats are
+     * hidden for anything not running, but a stopped container's port map is
+     * still worth seeing when you are working out what it was serving.
+     */
+    private fun bindChart(holder: ContainerViewHolder, item: Kontainer) {
+        val series = history[item.id]?.toHistory()
+        val show = chartsEnabled && series != null && series.hasCpu
+        holder.chartView.visibility = if (show) View.VISIBLE else View.GONE
+        if (!show || series == null) return
+
+        holder.chartView.setBackgroundMode(true)
+        // CPU on a fixed 0-100 axis so card-to-card height is comparable at a
+        // glance; a self-scaling axis would make an idle container look busy.
+        holder.chartView.setSeries(
+            series.cpu,
+            MaterialColors.getColor(holder.chartView, androidx.appcompat.R.attr.colorPrimary),
+            100f)
+    }
+
+    private fun bindAlert(holder: ContainerViewHolder, item: Kontainer) {
+        val configured = item.name.lowercase(Locale.US) in alertNames
+        holder.alertBellView.visibility = if (configured) View.VISIBLE else View.GONE
+    }
+
+    private fun bindPorts(holder: ContainerViewHolder, item: Kontainer) {
+        val text = PortFormatter.format(item.ports)
+        holder.cardPortsView.text = text.orEmpty()
+        holder.cardPortsView.visibility = if (text == null) View.GONE else View.VISIBLE
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContainerViewHolder {
@@ -87,94 +156,18 @@ class DockerContainerAdapter(
 
         holder.dockerNameView.text = currentItem.name
 
-        when (currentItem.state) {
-            ContainerStateType.RUNNING -> {
-                /** set style for running docker container */
-                setCardStyle(
-                    statusTextColor = R.color.disText1,
-                    cardBckColor = R.color.disGreen,
-                    statusIconImage = R.drawable.ic_docker_status,
-                    statusIconColor = R.color.disText1,
-                    currentItemNum = position,
-                    holder = holder
-                )
-            }
-            ContainerStateType.EXITED -> {
-                /** set style for stopped docker container */
-                setCardStyle(
-                    statusTextColor = R.color.disText1,
-                    cardBckColor = R.color.disRed,
-                    statusIconImage = R.drawable.ic_docker_status,
-                    statusIconColor = R.color.disText1,
-                    currentItemNum = position,
-                    holder = holder
-                )
-            }
-            ContainerStateType.TRANSITIONING -> {
-                /** set style for container that is either starting or stopping */
-                setCardStyle(
-                    statusTextColor = R.color.disText1,
-                    cardBckColor = R.color.dis6,
-                    statusIconImage = R.drawable.ic_docker_status,
-                    statusIconColor = R.color.disText1,
-                    currentItemNum = position,
-                    holder = holder
-                )
-            }
-            ContainerStateType.ERRORED -> {
-                /** set style for docker container that has received error from portainer api */
-                setCardStyle(
-                    statusTextColor = R.color.disText3,
-                    cardBckColor = R.color.disYellow,
-                    statusIconImage = R.drawable.ic_warning,
-                    statusIconColor = R.color.disText3,
-                    currentItemNum = position,
-                    holder = holder
-                )
-            }
-            ContainerStateType.CREATED -> {
-                /** set style for docker container that is in the created state */
-                setCardStyle(
-                    statusTextColor = R.color.disText2,
-                    cardBckColor = R.color.teal_700,
-                    statusIconImage = R.drawable.ic_created,
-                    statusIconColor = R.color.disText2,
-                    currentItemNum = position,
-                    holder = holder
-                )
-            }
-
-            ContainerStateType.RESTARTING -> {
-                /** set style for container that is restarting */
-                setCardStyle(
-                    statusTextColor = R.color.disText1,
-                    cardBckColor = R.color.dis6,
-                    statusIconImage = R.drawable.ic_docker_status,
-                    statusIconColor = R.color.disText1,
-                    currentItemNum = position,
-                    holder = holder
-                )
-            }
-
-            ContainerStateType.PAUSED -> {
-                /** set style for paused docker container (unpause lives on the details page) */
-                setCardStyle(
-                    statusTextColor = R.color.disText1,
-                    cardBckColor = R.color.dis5,
-                    statusIconImage = R.drawable.ic_docker_status,
-                    statusIconColor = R.color.disText1,
-                    currentItemNum = position,
-                    holder = holder
-                )
-            }
-        }
+        bindState(holder, currentItem)
 
         holder.cardHolderLayout.setOnClickListener {
             dataViewModel.setStateEvent(MainStateEvent.SetNone)
-            val action =
-                DockerListerFragmentDirections.actionDockerListerFragmentToDockerContainerDetailsFragment(
-                    currentItem)
-            findNavController(frag).navigate(action)
+            val open = onOpenContainer
+            if (open != null) {
+                open(currentItem)
+            } else if (frag != null) {
+                findNavController(frag).navigate(
+                    DockerListerFragmentDirections
+                        .actionDockerListerFragmentToDockerContainerDetailsFragment(currentItem))
+            }
         }
 
         holder.cardHolderLayout.setOnLongClickListener {
@@ -183,14 +176,22 @@ class DockerContainerAdapter(
         }
 
         bindStats(holder, currentItem)
+        bindPorts(holder, currentItem)
+        bindAlert(holder, currentItem)
+        bindChart(holder, currentItem)
     }
 
     class ContainerViewHolder(binding: DockerCardItemBinding) : RecyclerView.ViewHolder(binding.root) {
         val dockerNameView: TextView = binding.etDockerName
         val dockerStatusView: TextView = binding.etDockerStatus
         val cardHolderLayout: MaterialCardView = binding.cardHolderLayout
-        val statusIconView: ImageView = binding.statusIcon
+        val stateRailView: View = binding.vStateRail
+        val stateChipView: TextView = binding.tvStateChip
         val cardStatsView: TextView = binding.tvCardStats
+        val cardPortsView: TextView = binding.tvCardPorts
+        val stackTagView: TextView = binding.tvStackTag
+        val alertBellView: ImageView = binding.ivAlertBell
+        val chartView: SparklineView = binding.sparkCard
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -276,12 +277,15 @@ class DockerContainerAdapter(
                     container.state != ContainerStateType.PAUSED,
                 )
                 MENU_LOGS -> {
-                    val action =
-                        DockerListerFragmentDirections.actionDockerListerFragmentToDockerLogging(
-                            container.id,
-                            container.name,
-                        )
-                    findNavController(frag).navigate(action)
+                    // Only reachable from the container list; the stack page
+                    // hosts this adapter without a lister destination to route from.
+                    frag?.let { f ->
+                        findNavController(f).navigate(
+                            DockerListerFragmentDirections.actionDockerListerFragmentToDockerLogging(
+                                container.id,
+                                container.name,
+                            ))
+                    }
                 }
                 else -> return@setOnMenuItemClickListener false
             }
@@ -290,33 +294,69 @@ class DockerContainerAdapter(
         popup.show()
     }
 
-    private fun setCardStyle(
-        statusTextColor: Int,
-        cardBckColor: Int,
-        statusIconImage: Int,
-        statusIconColor: Int,
-        currentItemNum: Int,
-        holder: ContainerViewHolder,
-    ) {
-        val currentItem = getItem(currentItemNum)
+    /**
+     * State visuals for one card: the rail color, and an optional chip.
+     *
+     * A container with no healthcheck gets no chip - the rail already says it
+     * is running, and a chip on every single row is noise.
+     */
+    private data class StateVisual(
+        val railColor: Int,
+        val chipLabel: String?,
+        val chipBackground: Int = 0,
+        val chipForeground: Int = 0,
+    )
 
-        if (holder.dockerNameView.text.toString() == currentItem.name) {
-            holder.cardHolderLayout.setCardBackgroundColor(
-                ContextCompat.getColor(context, cardBckColor))
-            holder.cardHolderLayout.strokeColor =
-                ContextCompat.getColor(context, statusIconColor)
+    private fun visualFor(item: Kontainer): StateVisual = when (item.state) {
+        ContainerStateType.RUNNING -> when (item.health) {
+            HealthState.UNHEALTHY -> StateVisual(R.color.status_unhealthy, "unhealthy",
+                R.color.status_unhealthy_container, R.color.status_on_unhealthy_container)
+            HealthState.STARTING -> StateVisual(R.color.status_unhealthy, "starting",
+                R.color.status_unhealthy_container, R.color.status_on_unhealthy_container)
+            HealthState.HEALTHY -> StateVisual(R.color.status_running, "healthy",
+                R.color.status_running_container, R.color.status_on_running_container)
+            HealthState.NONE -> StateVisual(R.color.status_running, null)
+        }
+        ContainerStateType.EXITED -> StateVisual(R.color.status_exited,
+            StatusFormatter.exitCode(item.status)?.let { "exited $it" } ?: "exited",
+            R.color.status_exited_container, R.color.status_on_exited_container)
+        ContainerStateType.ERRORED -> StateVisual(R.color.status_exited, "error",
+            R.color.status_exited_container, R.color.status_on_exited_container)
+        ContainerStateType.CREATED -> StateVisual(R.color.status_created, "created",
+            R.color.status_created_container, R.color.status_on_created_container)
+        ContainerStateType.PAUSED -> StateVisual(R.color.status_paused, "paused",
+            R.color.status_paused_container, R.color.status_on_paused_container)
+        ContainerStateType.RESTARTING -> StateVisual(R.color.status_unhealthy, "restarting",
+            R.color.status_unhealthy_container, R.color.status_on_unhealthy_container)
+        ContainerStateType.TRANSITIONING -> StateVisual(R.color.status_paused, "working",
+            R.color.status_paused_container, R.color.status_on_paused_container)
+    }
 
-            // statusView text and color
-            holder.dockerStatusView.text =
-                currentItem.status.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
-            holder.dockerStatusView.setTextColor(ContextCompat.getColor(context,
-                statusTextColor))
+    private fun bindState(holder: ContainerViewHolder, item: Kontainer) {
+        val visual = visualFor(item)
 
-            // Status Icon
-            holder.statusIconView.setImageResource(statusIconImage)
-            holder.statusIconView.setColorFilter(ContextCompat.getColor(context,
-                statusIconColor))
+        holder.stateRailView.backgroundTintList =
+            ContextCompat.getColorStateList(context, visual.railColor)
 
+        holder.dockerStatusView.text = StatusFormatter.uptimeLine(item.status)
+
+        // Compose project, when the container came from a stack.
+        if (item.stackName.isNullOrBlank() || !showStackTag) {
+            holder.stackTagView.visibility = View.GONE
+        } else {
+            holder.stackTagView.visibility = View.VISIBLE
+            holder.stackTagView.text = item.stackName
+        }
+
+        if (visual.chipLabel == null) {
+            holder.stateChipView.visibility = View.GONE
+        } else {
+            holder.stateChipView.visibility = View.VISIBLE
+            holder.stateChipView.text = visual.chipLabel
+            holder.stateChipView.backgroundTintList =
+                ContextCompat.getColorStateList(context, visual.chipBackground)
+            holder.stateChipView.setTextColor(
+                ContextCompat.getColor(context, visual.chipForeground))
         }
     }
 
@@ -326,6 +366,8 @@ class DockerContainerAdapter(
 
     companion object {
         private const val PAYLOAD_STATS = "payload_stats"
+        private const val PAYLOAD_ALERTS = "payload_alerts"
+        private const val PAYLOAD_CHART = "payload_chart"
         private const val MENU_START_STOP = 1
         private const val MENU_RESTART = 2
         private const val MENU_PAUSE = 3

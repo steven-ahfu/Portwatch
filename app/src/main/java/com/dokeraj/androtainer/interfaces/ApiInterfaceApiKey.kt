@@ -1,6 +1,7 @@
 package com.dokeraj.androtainer.interfaces
 
 import com.dokeraj.androtainer.models.retrofit.PEndpointsResponse
+import com.dokeraj.androtainer.models.retrofit.PUserResponse
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.GET
@@ -32,4 +33,10 @@ interface ApiInterfaceApiKey {
         @Query("start") start: Int,
     ): Call<PEndpointsResponse>
 
+    @Headers("Content-Type: application/json")
+    @GET
+    fun getCurrentUser(
+        @Url fullPath: String,
+        @Header("X-API-Key") auth: String,
+    ): Call<PUserResponse>
 }

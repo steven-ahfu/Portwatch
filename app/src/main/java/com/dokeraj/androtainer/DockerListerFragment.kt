@@ -29,7 +29,12 @@ import com.dokeraj.androtainer.models.KontainerSortField
 import com.dokeraj.androtainer.models.KontainerStateFilter
 import com.dokeraj.androtainer.models.KontainerStats
 import com.dokeraj.androtainer.util.DataState
+import android.content.res.ColorStateList
+import com.dokeraj.androtainer.globalvars.MonitorStore
+import com.dokeraj.androtainer.globalvars.StatsHistoryStore
 import com.dokeraj.androtainer.util.KontainerListOrganizer
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.dokeraj.androtainer.viewmodels.DockerListerViewModel
 import com.dokeraj.androtainer.viewmodels.MainStateEvent
 import dagger.hilt.android.AndroidEntryPoint
@@ -52,6 +57,19 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
     private var latestStatsById: Map<String, KontainerStats> = emptyMap()
     private var currentSearchTerm: String? = null
 
+    /** lowercased names of containers with a configured threshold alert */
+    private var alertNames: Set<String> = emptySet()
+
+    /**
+     * Trend data for the card backgrounds.
+     *
+     * Recorded here, not only on the details screen: the list is where stats
+     * are fetched for every container at once, so it is the only place a
+     * history can accumulate for all of them.
+     */
+    private var statsHistory: Map<String, com.dokeraj.androtainer.models.StatsSeries> = emptyMap()
+    private var listAdapter: DockerContainerAdapter? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -60,10 +78,6 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         /** how to instantiate a viewModel object*/
         val model: DockerListerViewModel =
             ViewModelProvider(requireActivity()).get(DockerListerViewModel::class.java)
-
-        @Suppress("DEPRECATION")
-        requireActivity().window.statusBarColor =
-            ContextCompat.getColor(requireContext(), R.color.dis2)
 
         val globActivity: MainActiviy = (activity as MainActiviy?)!!
         val globalVars: GlobalApp = (globActivity.application as GlobalApp)
@@ -79,7 +93,7 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
             R.string.navigation_drawer_close)
 
         hamburgerMenu.drawerArrowDrawable.color =
-            ContextCompat.getColor(requireContext(), R.color.disText2)
+            ContextCompat.getColor(requireContext(), R.color.md_theme_onSurface)
         binding.drawerLister.addDrawerListener(hamburgerMenu)
         hamburgerMenu.syncState()
 
@@ -87,6 +101,8 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
             globActivity.setIsLoginToDockerLister(false)
             model.setStateEvent(MainStateEvent.InitializeView(args.dContainers.containers))
         }
+
+        alertNames = readAlertNames()
 
         val recyclerAdapter =
             DockerContainerAdapter(
@@ -97,6 +113,10 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
                 globalVars,
                 requireContext(), this, model)
         binding.recyclerView.adapter = recyclerAdapter
+        listAdapter = recyclerAdapter
+        recyclerAdapter.updateAlerts(alertNames)
+        statsHistory = StatsHistoryStore.read(requireContext())
+        recyclerAdapter.updateHistory(statsHistory, chartsEnabled())
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.setHasFixedSize(true)
 
@@ -111,8 +131,8 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
 
         binding.btnAbout.setOnClickListener {
             if (binding.tvAboutInfo.isVisible) {
-                binding.tvAboutInfo.visibility = View.INVISIBLE
-                binding.btnHiddenFeatures.visibility = View.INVISIBLE
+                binding.tvAboutInfo.visibility = View.GONE
+                binding.btnHiddenFeatures.visibility = View.GONE
             } else {
                 binding.tvAboutInfo.visibility = View.VISIBLE
                 binding.btnHiddenFeatures.visibility = View.VISIBLE
@@ -120,7 +140,7 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         }
 
         // initialize the filter chips + sort button from persisted settings
-        initFilterChips(globActivity, globalVars, recyclerAdapter)
+        initFilters(globActivity, globalVars, recyclerAdapter)
         initSortButton(globActivity, globalVars, recyclerAdapter)
 
         binding.btnHiddenFeatures.setOnClickListener {
@@ -134,6 +154,36 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
             else {
                 binding.rvDockerEndpoints.visibility = View.VISIBLE
             }
+        }
+
+        binding.btnClearFilters.setOnClickListener {
+            globActivity.setGlobalAppSettings(
+                stateFilters = emptyList(),
+                stackFilters = emptyList(),
+                alertsOnly = false)
+            binding.etSearchTerm.setText("")
+            currentSearchTerm = null
+            refreshFilterLabels(globalVars)
+            submitFiltered(recyclerAdapter)
+        }
+
+        binding.btnStacks.setOnClickListener {
+            binding.drawerLister.closeDrawer(GravityCompat.START)
+            findNavController().navigate(
+                DockerListerFragmentDirections.actionDockerListerFragmentToStacksFragment())
+        }
+
+        binding.btnSettings.setOnClickListener {
+            binding.drawerLister.closeDrawer(GravityCompat.START)
+            findNavController().navigate(
+                DockerListerFragmentDirections.actionDockerListerFragmentToSettingsFragment())
+        }
+
+        binding.btnAlertsOverview.setOnClickListener {
+            binding.drawerLister.closeDrawer(GravityCompat.START)
+            findNavController().navigate(
+                DockerListerFragmentDirections
+                    .actionDockerListerFragmentToAlertsOverviewFragment())
         }
 
         binding.btnManageUsers.setOnClickListener {
@@ -168,8 +218,8 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
                     globActivity.showGenericSnack(requireContext(),
                         requireView(),
                         "Press back again to close the app",
-                        R.color.blue_main,
-                        R.color.dis2, intervalToastTime)
+                        R.color.md_theme_primary,
+                        R.color.md_theme_background, intervalToastTime)
                     lastTimePressed = System.currentTimeMillis()
                 } else
                     globActivity.moveTaskToBack(true)
@@ -188,7 +238,7 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
             when (ds) {
                 is DataState.Success<List<Kontainer>> -> {
                     allContainers = ds.data
-                    recyclerAdapter.submitList(getFilteredList())
+                    submitFiltered(recyclerAdapter)
                     binding.swiperLayout.isRefreshing = false
                     setContainerStats(ds.data)
                     callGetLiveStats(dataViewModel)
@@ -204,18 +254,18 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
                 /** below these is the logic for handling the idividual cards*/
                 is DataState.CardLoading -> {
                     allContainers = ds.data
-                    recyclerAdapter.submitList(getFilteredList())
+                    submitFiltered(recyclerAdapter)
                     setContainerStats(listOf(), true)
                 }
                 is DataState.CardSuccess -> {
                     allContainers = ds.data
                     binding.swiperLayout.isRefreshing = false
-                    recyclerAdapter.submitList(getFilteredList())
+                    submitFiltered(recyclerAdapter)
                     setContainerStats(ds.data)
                 }
                 is DataState.CardError -> {
                     allContainers = ds.data
-                    recyclerAdapter.submitList(getFilteredList())
+                    submitFiltered(recyclerAdapter)
                     setContainerStats(ds.data)
                 }
 
@@ -227,10 +277,19 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         dataViewModel.statsState.observe(viewLifecycleOwner, { stats ->
             latestStatsById = stats ?: emptyMap()
             recyclerAdapter.updateStats(latestStatsById)
+
+            if (latestStatsById.isNotEmpty()) {
+                StatsHistoryStore.record(requireContext(),
+                    latestStatsById.mapValues { (_, s) -> s.cpuPct to s.memUsedMib })
+                statsHistory = StatsHistoryStore.read(requireContext())
+                recyclerAdapter.updateHistory(statsHistory, chartsEnabled())
+            }
+
+
             val sortField = ((activity as MainActiviy).application as GlobalApp)
                 .appSettings?.sortField
             if (sortField == KontainerSortField.CPU || sortField == KontainerSortField.MEMORY) {
-                recyclerAdapter.submitList(getFilteredList())
+                submitFiltered(recyclerAdapter)
             }
         })
     }
@@ -305,8 +364,8 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
             .usePlugin(object : AbstractMarkwonPlugin() {
                 override fun configureTheme(builder: MarkwonTheme.Builder) {
                     builder
-                        .codeTextColor(ContextCompat.getColor(requireContext(), R.color.blue_main))
-                        .linkColor(ContextCompat.getColor(requireContext(), R.color.teal_200))
+                        .codeTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_primary))
+                        .linkColor(ContextCompat.getColor(requireContext(), R.color.md_theme_secondary))
                 }
             }).usePlugin(LinkifyPlugin.create(Linkify.EMAIL_ADDRESSES or Linkify.WEB_URLS))
             .build()
@@ -324,6 +383,28 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         findNavController().navigate(action)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Alerts are edited on the details screen, so re-read on the way back
+        // rather than leaving stale bells on the list.
+        val fresh = readAlertNames()
+        if (fresh != alertNames) {
+            alertNames = fresh
+            listAdapter?.updateAlerts(fresh)
+            listAdapter?.let { submitFiltered(it) }
+        }
+        // Picks up a chart toggle changed in Settings while we were away.
+        listAdapter?.updateHistory(statsHistory, chartsEnabled())
+    }
+
+    private fun chartsEnabled(): Boolean =
+        ((activity as MainActiviy).application as GlobalApp).appSettings?.cardCharts ?: true
+
+    private fun readAlertNames(): Set<String> =
+        MonitorStore.readThresholds(requireContext())
+            .map { it.containerName.lowercase(Locale.getDefault()) }
+            .toSet()
+
     private fun setContainerStats(allContainers: List<Kontainer>, isLoading: Boolean = false) {
         if (isLoading) {
             listOf(
@@ -332,7 +413,6 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
                 binding.tvSummaryExited,
                 binding.tvSummaryTotal,
             ).forEach { it.text = "—" }
-            binding.tvContainerCount.setText(R.string.containers_loading)
             return
         }
 
@@ -341,22 +421,10 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         val exited = allContainers.count {
             it.state == ContainerStateType.EXITED || it.state == ContainerStateType.ERRORED
         }
-        val healthy = allContainers.count { it.health == HealthState.HEALTHY }
-        val created = allContainers.count { it.state == ContainerStateType.CREATED }
-
         binding.tvSummaryRunning.text = running.toString()
         binding.tvSummaryUnhealthy.text = unhealthy.toString()
         binding.tvSummaryExited.text = exited.toString()
         binding.tvSummaryTotal.text = allContainers.size.toString()
-        binding.tvContainerCount.text = resources.getQuantityString(
-            R.plurals.containers_count,
-            allContainers.size,
-            allContainers.size,
-        )
-        binding.chipFilterRunning.text = getString(R.string.filter_running) + " $running"
-        binding.chipFilterHealthy.text = getString(R.string.filter_healthy) + " $healthy"
-        binding.chipFilterExited.text = getString(R.string.filter_exited) + " $exited"
-        binding.chipFilterCreated.text = getString(R.string.filter_created) + " $created"
     }
 
     private fun filterContainersByTerm(
@@ -364,30 +432,117 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         searchTerm: String?,
     ) {
         currentSearchTerm = searchTerm
-        recyclerAdapter.submitList(getFilteredList())
+        submitFiltered(recyclerAdapter)
     }
 
-    /** seed the multi-select filter chips from persisted settings and wire changes back */
-    private fun initFilterChips(
+    /**
+     * State / Stack / Alerts dropdowns.
+     *
+     * These replaced four always-visible state chips that just restated the
+     * summary card above them. Stack is built from whatever compose projects are
+     * actually present, so it stays useful as the container set changes.
+     */
+    private fun initFilters(
         globActivity: MainActiviy,
         globalVars: GlobalApp,
         recyclerAdapter: DockerContainerAdapter,
     ) {
-        val chipByFilter = mapOf(
-            KontainerStateFilter.RUNNING to binding.chipFilterRunning,
-            KontainerStateFilter.HEALTHY to binding.chipFilterHealthy,
-            KontainerStateFilter.EXITED to binding.chipFilterExited,
-            KontainerStateFilter.CREATED to binding.chipFilterCreated)
+        refreshFilterLabels(globalVars)
 
-        val persisted = globalVars.appSettings!!.stateFilters ?: emptyList()
-        chipByFilter.forEach { (filter, chip) -> chip.isChecked = filter in persisted }
-
-        binding.cgStateFilters.setOnCheckedStateChangeListener { _, _ ->
-            val selected: List<KontainerStateFilter> =
-                chipByFilter.filter { (_, chip) -> chip.isChecked }.keys.toList()
-            globActivity.setGlobalAppSettings(stateFilters = selected)
-            recyclerAdapter.submitList(getFilteredList())
+        binding.btnFilterState.setOnClickListener { anchor ->
+            val selected = (globalVars.appSettings!!.stateFilters ?: emptyList()).toMutableSet()
+            val popup = PopupMenu(
+                ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_AndroTainer_PopupMenu),
+                anchor)
+            KontainerStateFilter.entries.forEachIndexed { i, f ->
+                popup.menu.add(0, i, i, stateFilterLabel(f)).apply {
+                    isCheckable = true
+                    isChecked = f in selected
+                }
+            }
+            popup.setOnMenuItemClickListener { item ->
+                val f = KontainerStateFilter.entries[item.itemId]
+                if (f in selected) selected.remove(f) else selected.add(f)
+                globActivity.setGlobalAppSettings(stateFilters = selected.toList())
+                refreshFilterLabels(globalVars)
+                submitFiltered(recyclerAdapter)
+                item.isChecked = f in selected
+                false
+            }
+            popup.show()
         }
+
+        binding.btnFilterStack.setOnClickListener { anchor ->
+            val stacks = KontainerListOrganizer.stacksIn(allContainers)
+            val selected = (globalVars.appSettings!!.stackFilters ?: emptyList()).toMutableSet()
+            val entries = stacks + KontainerListOrganizer.NO_STACK
+            val popup = PopupMenu(
+                ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_AndroTainer_PopupMenu),
+                anchor)
+            entries.forEachIndexed { i, s ->
+                val label = if (s == KontainerListOrganizer.NO_STACK)
+                    getString(R.string.filter_no_stack) else s
+                popup.menu.add(0, i, i, label).apply {
+                    isCheckable = true
+                    isChecked = s in selected
+                }
+            }
+            popup.setOnMenuItemClickListener { item ->
+                val s = entries[item.itemId]
+                if (s in selected) selected.remove(s) else selected.add(s)
+                globActivity.setGlobalAppSettings(stackFilters = selected.toList())
+                refreshFilterLabels(globalVars)
+                submitFiltered(recyclerAdapter)
+                item.isChecked = s in selected
+                false
+            }
+            popup.show()
+        }
+
+        binding.btnFilterAlerts.setOnClickListener {
+            val next = !(globalVars.appSettings!!.alertsOnly ?: false)
+            globActivity.setGlobalAppSettings(alertsOnly = next)
+            refreshFilterLabels(globalVars)
+            submitFiltered(recyclerAdapter)
+        }
+    }
+
+    private fun stateFilterLabel(f: KontainerStateFilter): String = when (f) {
+        KontainerStateFilter.RUNNING -> getString(R.string.filter_running)
+        KontainerStateFilter.HEALTHY -> getString(R.string.filter_healthy)
+        KontainerStateFilter.EXITED -> getString(R.string.filter_exited)
+        KontainerStateFilter.CREATED -> getString(R.string.filter_created)
+    }
+
+    /** An active filter reads as a selected state, not just a different label. */
+    private fun refreshFilterLabels(globalVars: GlobalApp) {
+        val s = globalVars.appSettings!!
+        val states = s.stateFilters ?: emptyList()
+        val stacks = s.stackFilters ?: emptyList()
+        val alerts = s.alertsOnly ?: false
+
+        binding.btnFilterState.text =
+            if (states.isEmpty()) getString(R.string.filter_state)
+            else getString(R.string.filter_state_count, states.size)
+        binding.btnFilterStack.text =
+            if (stacks.isEmpty()) getString(R.string.filter_stack)
+            else getString(R.string.filter_stack_count, stacks.size)
+
+        setFilterButtonActive(binding.btnFilterState, states.isNotEmpty())
+        setFilterButtonActive(binding.btnFilterStack, stacks.isNotEmpty())
+        setFilterButtonActive(binding.btnFilterAlerts, alerts)
+    }
+
+    private fun setFilterButtonActive(button: MaterialButton, active: Boolean) {
+        val bgAttr = if (active) com.google.android.material.R.attr.colorPrimaryContainer
+        else com.google.android.material.R.attr.colorSurfaceContainerHigh
+        val fgAttr = if (active) com.google.android.material.R.attr.colorOnPrimaryContainer
+        else com.google.android.material.R.attr.colorOnSurface
+        button.backgroundTintList =
+            ColorStateList.valueOf(MaterialColors.getColor(button, bgAttr))
+        val content = MaterialColors.getColor(button, fgAttr)
+        button.setTextColor(content)
+        button.iconTint = ColorStateList.valueOf(content)
     }
 
     /** sort menu: re-selecting the active field toggles direction */
@@ -434,7 +589,7 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
                 globActivity.setGlobalAppSettings(sortField = pickedField,
                     sortAscending = newAscending)
                 updateSortButtonLabel(globalVars, pickedField, newAscending)
-                recyclerAdapter.submitList(getFilteredList()) {
+                submitFiltered(recyclerAdapter) {
                     binding.recyclerView.scrollToPosition(0)
                 }
                 true
@@ -462,6 +617,41 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         )
     }
 
+    /**
+     * Submit the filtered list and keep the empty state honest.
+     *
+     * Filters persist across launches, so a stale one can hide everything with
+     * no explanation - this names which filters are responsible and offers to
+     * clear them.
+     */
+    private fun submitFiltered(
+        recyclerAdapter: DockerContainerAdapter,
+        onCommitted: (() -> Unit)? = null,
+    ) {
+        val list = getFilteredList()
+        if (onCommitted != null) recyclerAdapter.submitList(list, onCommitted)
+        else recyclerAdapter.submitList(list)
+
+        val globalVars = ((activity as MainActiviy).application as GlobalApp)
+        val s = globalVars.appSettings
+        val active = buildList {
+            if (!(s?.stateFilters).isNullOrEmpty()) add(getString(R.string.filter_desc_state))
+            if (!(s?.stackFilters).isNullOrEmpty()) add(getString(R.string.filter_desc_stack))
+            if (s?.alertsOnly == true) add(getString(R.string.filter_desc_alerts))
+            if (!currentSearchTerm.isNullOrBlank()) add(getString(R.string.filter_desc_search))
+        }
+
+        val showEmpty = list.isEmpty() && allContainers.isNotEmpty() && active.isNotEmpty()
+        binding.llEmptyFiltered.visibility = if (showEmpty) View.VISIBLE else View.GONE
+        // The RecyclerView is match_parent, so the empty state has to take its
+        // place rather than sit under it.
+        binding.recyclerView.visibility = if (showEmpty) View.GONE else View.VISIBLE
+        if (showEmpty) {
+            binding.tvEmptyFilteredBody.text =
+                getString(R.string.list_empty_body, active.joinToString(" + "))
+        }
+    }
+
     private fun getFilteredList(): List<Kontainer> {
         val globActivity: MainActiviy = (activity as MainActiviy?)!!
         val globalVars: GlobalApp = (globActivity.application as GlobalApp)
@@ -470,7 +660,10 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         val filtered = KontainerListOrganizer.filter(
             allContainers,
             (settings.stateFilters ?: emptyList()).toSet(),
-            currentSearchTerm)
+            currentSearchTerm,
+            stacks = (settings.stackFilters ?: emptyList()).toSet(),
+            alertsOnly = settings.alertsOnly ?: false,
+            alertNames = alertNames)
 
         return KontainerListOrganizer.sort(
             filtered,

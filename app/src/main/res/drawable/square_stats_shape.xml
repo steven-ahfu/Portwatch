@@ -4,7 +4,7 @@
     android:shape="rectangle"   >
 
     <solid
-        android:color="@color/dis1" >
+        android:color="@color/md_theme_surfaceContainerLowest" >
     </solid>
 
     <padding
@@ -15,7 +15,7 @@
     </padding>
 
     <corners
-        android:radius="11dp"   >
+        android:radius="12dp"   >
     </corners>
 
 </shape>

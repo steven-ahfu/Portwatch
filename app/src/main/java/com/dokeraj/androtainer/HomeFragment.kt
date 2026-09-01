@@ -26,6 +26,7 @@ import com.dokeraj.androtainer.models.Kontainers
 import com.dokeraj.androtainer.models.retrofit.DockerEndpointNetworkMapper
 import com.dokeraj.androtainer.models.retrofit.Jwt
 import com.dokeraj.androtainer.models.retrofit.PEndpointsResponse
+import com.dokeraj.androtainer.models.retrofit.PUserResponse
 import com.dokeraj.androtainer.models.retrofit.UserCredentials
 import com.dokeraj.androtainer.network.RetrofitInstance
 import com.dokeraj.androtainer.util.DataState
@@ -55,10 +56,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         _binding = FragmentHomeBinding.bind(view)
 
-        @Suppress("DEPRECATION")
-        requireActivity().window.statusBarColor =
-            ContextCompat.getColor(requireContext(), R.color.dis4)
-
         val detector = GestureDetector(requireContext(), UsersGestureListener())
 
         val globActivity: MainActiviy = (activity as MainActiviy?)!!
@@ -80,8 +77,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             globActivity.showGenericSnack(requireContext(),
                 requireView(),
                 globActivity.getLogoutMsg()!!,
-                R.color.white,
-                R.color.orange_warning)
+                R.color.md_theme_onError,
+                R.color.status_unhealthy)
             globActivity.setLogoutMsg(null)
         }
 
@@ -157,8 +154,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 globActivity.showGenericSnack(requireContext(),
                     requireView(),
                     errText,
-                    R.color.white,
-                    R.color.orange_warning)
+                    R.color.md_theme_onError,
+                    R.color.status_unhealthy)
             } else if (binding.swUseApiKey.isChecked) {
                 val apiKey = binding.etApiKey.text.toString().trim()
                 if (apiKey.isEmpty()) {
@@ -196,8 +193,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     mainActivity.showGenericSnack(requireContext(),
                         requireView(),
                         "Cannot pull docker containers!",
-                        R.color.red,
-                        R.color.white)
+                        R.color.md_theme_error,
+                        R.color.md_theme_onError)
                 }
                 is DataState.Loading -> {
                     disableDrawerSwipe = true
@@ -262,14 +259,35 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         apiKey: String,
         btnLoginState: BtnLogin,
     ) {
-        val usr = apiKey.take(3) + ".." + apiKey.takeLast(3)
-        getEndpointId(baseUrl = baseUrl,
-            usr = usr,
+        // Fall back to a masked key only if /api/users/me is unavailable; showing
+        // "ptr..8g=" as the account name is useless in the drawer.
+        val masked = apiKey.take(3) + ".." + apiKey.takeLast(3)
+
+        fun proceed(username: String) = getEndpointId(baseUrl = baseUrl,
+            usr = username,
             pwd = "",
             btnLoginState = btnLoginState,
             jwt = apiKey,
             jwtValidUntil = 0L,
             isUsingApiKey = true)
+
+        val mePath = getString(R.string.getCurrentUser)
+            .replace("{baseUrl}", baseUrl.removeSuffix("/"))
+
+        RetrofitInstance.retrofitInstance!!.create(ApiInterfaceApiKey::class.java)
+            .getCurrentUser(mePath, apiKey)
+            .enqueue(object : retrofit2.Callback<PUserResponse> {
+                override fun onResponse(
+                    call: Call<PUserResponse>,
+                    response: Response<PUserResponse>,
+                ) {
+                    proceed(response.body()?.username?.takeIf { it.isNotBlank() } ?: masked)
+                }
+
+                override fun onFailure(call: Call<PUserResponse>, t: Throwable) {
+                    proceed(masked)
+                }
+            })
     }
 
     private fun getEndpointId(
@@ -375,20 +393,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             "502", "404" -> {
                 onLoginError(btnLoginState,
                     "Wrong URL or service is down",
-                    R.color.white,
-                    R.color.red)
+                    R.color.md_theme_onError,
+                    R.color.md_theme_error)
             }
             "422", "401" -> {
                 onLoginError(btnLoginState,
                     "Invalid Credentials",
-                    R.color.white,
-                    R.color.orange_warning)
+                    R.color.md_theme_onError,
+                    R.color.status_unhealthy)
             }
             else -> {
                 onLoginError(btnLoginState,
                     "Server response: Unknown error",
-                    R.color.blue_main,
-                    R.color.dis4)
+                    R.color.md_theme_primary,
+                    R.color.md_theme_surfaceContainerHigh)
             }
         }
     }
@@ -396,8 +414,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun onLoginError(
         btnLoginState: BtnLogin,
         msg: String,
-        textColor: Int = R.color.red,
-        bckColor: Int = R.color.white,
+        textColor: Int = R.color.md_theme_error,
+        bckColor: Int = R.color.md_theme_onError,
     ) {
         disableDrawerSwipe = false
         btnLoginState.changeBtnState(true)

@@ -4,6 +4,6 @@
         android:type="linear"
         android:angle="0"
         android:gradientRadius="98%p"
-        android:startColor="@color/dis4"
-        android:endColor="@color/dis1" />
+        android:startColor="@color/md_theme_surfaceContainerHigh"
+        android:endColor="@color/md_theme_surfaceContainerLowest" />
 </shape>

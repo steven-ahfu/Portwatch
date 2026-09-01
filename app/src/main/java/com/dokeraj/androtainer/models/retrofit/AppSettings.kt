@@ -13,4 +13,18 @@ data class AppSettings(
     val sortAscending: Boolean? = null,
     val stateFilters: List<KontainerStateFilter>? = null,
     val monitorIntervalMinutes: Int? = null,
+    /** compose project names to keep; empty = every stack */
+    val stackFilters: List<String>? = null,
+    /** show only containers that have a threshold alert configured */
+    val alertsOnly: Boolean? = null,
+    /** master switch for exit/unhealthy notifications */
+    val stateAlertsEnabled: Boolean? = null,
+    val notifyOnUnexpectedExit: Boolean? = null,
+    val notifyOnUnhealthy: Boolean? = null,
+    /** include exits with code 0; off by default, a clean stop is not news */
+    val notifyOnCleanExit: Boolean? = null,
+    /** draw a CPU/memory trend behind list cards */
+    val cardCharts: Boolean? = null,
+    /** derive the palette from the wallpaper on Android 12+ */
+    val dynamicColor: Boolean? = null,
 )

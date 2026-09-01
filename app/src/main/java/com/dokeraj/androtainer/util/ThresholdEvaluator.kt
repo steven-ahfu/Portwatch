@@ -73,6 +73,46 @@ object ThresholdEvaluator {
         }
     }
 
+    /**
+     * Fire when a container leaves the running state.
+     *
+     * The exit code is parsed out of the human status string rather than issuing
+     * an inspect call per container - the list response already carries it, and
+     * inspecting 70 containers every poll to read one integer is not worth it.
+     *
+     * A clean exit (code 0) is a deliberate stop and stays silent unless asked
+     * for; the alert people actually want is the crash.
+     */
+    fun evaluateStateTransition(
+        name: String,
+        currentState: String,
+        statusText: String,
+        state: AlertState,
+        nowEpochSec: Long,
+        notifyOnCleanExit: Boolean = false,
+        cooldownSec: Long = DEFAULT_COOLDOWN_SEC,
+    ): Alert? {
+        val previous = state.lastStateByName[name]
+        state.lastStateByName[name] = currentState
+
+        // First sighting is not a transition - do not alert for every container
+        // the first time monitoring runs.
+        if (previous == null || previous == currentState) return null
+        if (!previous.equals("running", true)) return null
+        if (!currentState.equals("exited", true) && !currentState.equals("dead", true)) return null
+
+        val code = EXIT_CODE.find(statusText)?.groupValues?.get(1)?.toIntOrNull()
+        if (code == 0 && !notifyOnCleanExit) return null
+
+        return fire(state, "exit:$name", nowEpochSec, cooldownSec) {
+            Alert(it,
+                "$name stopped",
+                if (code != null) "Exited with code $code." else "Container exited.")
+        }
+    }
+
+    private val EXIT_CODE = Regex("""Exited \((\d+)\)""")
+
     /** cooldown gate: builds + records the alert only if the key has cooled down */
     private fun fire(
         state: AlertState,

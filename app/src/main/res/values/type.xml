@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  M3 type scale bound to the app typeface (@font/app_font - Soehne locally,
+  Inter for license-clean/CI builds).
+
+  Why the explicit android:textFontWeight: the stock Material styles express
+  weight by swapping fontFamily to "sans-serif-medium". The theme overrides
+  fontFamily app-wide to @font/app_font, which erases that distinction and
+  collapses every role to weight 400. Naming the weight here restores the
+  scale, and @font/app_font declares 300/400/500/600/700 so each one resolves
+  to a real face rather than being synthesised.
+
+  Sizes, line heights and letter spacing are inherited from Material and must
+  not be overridden - the scale is already correct.
+
+  Emphasized variants are the M3 Expressive half of the 30-style scale: same
+  metrics, heavier weight. Use them for hero headers and primary action labels.
+-->
+<resources>
+
+    <!-- ===== Display: marketing/onboarding only, effectively unused here ===== -->
+    <style name="TextAppearance.AndroTainer.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <!-- ===== Headline ===== -->
+    <style name="TextAppearance.AndroTainer.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.HeadlineSmallEmphasized" parent="TextAppearance.Material3.HeadlineSmall.Emphasized">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <!-- ===== Title: the workhorse heading role in product UI ===== -->
+    <style name="TextAppearance.AndroTainer.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.TitleLargeEmphasized" parent="TextAppearance.Material3.TitleLarge.Emphasized">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.TitleMediumEmphasized" parent="TextAppearance.Material3.TitleMedium.Emphasized">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+
+    <!-- ===== Body ===== -->
+    <style name="TextAppearance.AndroTainer.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <!-- ===== Label: buttons, chips, captions, metadata rows ===== -->
+    <style name="TextAppearance.AndroTainer.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.LabelLargeEmphasized" parent="TextAppearance.Material3.LabelLarge.Emphasized">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+
+    <!--
+      Mono utility role: container ids, image tags, ports, mounts, log lines.
+      Deliberately NOT the app typeface - JetBrains Mono is the one place a
+      second family earns its keep.
+    -->
+    <style name="TextAppearance.AndroTainer.Mono" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+        <item name="fontFamily">@font/jetbrains_mono</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.AndroTainer.MonoLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/jetbrains_mono</item>
+        <item name="fontFamily">@font/jetbrains_mono</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+</resources>

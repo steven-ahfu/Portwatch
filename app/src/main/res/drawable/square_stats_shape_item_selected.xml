@@ -4,12 +4,12 @@
     android:shape="rectangle"   >
 
     <solid
-        android:color="@color/dis4" >
+        android:color="@color/md_theme_surfaceContainerHigh" >
     </solid>
 
     <stroke
         android:width="1dp"
-        android:color="@color/blue_main" >
+        android:color="@color/md_theme_primary" >
     </stroke>
 
     <padding

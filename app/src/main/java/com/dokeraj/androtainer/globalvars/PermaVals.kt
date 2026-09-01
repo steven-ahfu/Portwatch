@@ -7,4 +7,5 @@ object PermaVals {
     const val APP_SETTINGS = "APP_SETTINGS"
     const val CONTAINER_THRESHOLDS = "CONTAINER_THRESHOLDS"
     const val ALERT_STATE = "ALERT_STATE"
+    const val STATS_HISTORY = "STATS_HISTORY"
 }

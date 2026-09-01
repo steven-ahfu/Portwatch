@@ -93,6 +93,14 @@ class MainActiviy : AppCompatActivity() {
         sortAscending: Boolean? = null,
         stateFilters: List<KontainerStateFilter>? = null,
         monitorIntervalMinutes: Int? = null,
+        stackFilters: List<String>? = null,
+        alertsOnly: Boolean? = null,
+        stateAlertsEnabled: Boolean? = null,
+        notifyOnUnexpectedExit: Boolean? = null,
+        notifyOnUnhealthy: Boolean? = null,
+        notifyOnCleanExit: Boolean? = null,
+        cardCharts: Boolean? = null,
+        dynamicColor: Boolean? = null,
     ) {
         val global = (this.application as GlobalApp)
 
@@ -108,7 +116,16 @@ class MainActiviy : AppCompatActivity() {
             sortAscending = sortAscending ?: global.appSettings!!.sortAscending,
             stateFilters = stateFilters ?: global.appSettings!!.stateFilters,
             monitorIntervalMinutes = monitorIntervalMinutes
-                ?: global.appSettings!!.monitorIntervalMinutes)
+                ?: global.appSettings!!.monitorIntervalMinutes,
+            stackFilters = stackFilters ?: global.appSettings!!.stackFilters,
+            alertsOnly = alertsOnly ?: global.appSettings!!.alertsOnly,
+            stateAlertsEnabled = stateAlertsEnabled ?: global.appSettings!!.stateAlertsEnabled,
+            notifyOnUnexpectedExit = notifyOnUnexpectedExit
+                ?: global.appSettings!!.notifyOnUnexpectedExit,
+            notifyOnUnhealthy = notifyOnUnhealthy ?: global.appSettings!!.notifyOnUnhealthy,
+            notifyOnCleanExit = notifyOnCleanExit ?: global.appSettings!!.notifyOnCleanExit,
+            cardCharts = cardCharts ?: global.appSettings!!.cardCharts,
+            dynamicColor = dynamicColor ?: global.appSettings!!.dynamicColor)
         // set app settings to global var
         global.appSettings = appSettings
 
@@ -298,7 +315,15 @@ class MainActiviy : AppCompatActivity() {
             sortField = rawAppSettings.sortField ?: KontainerSortField.NAME,
             sortAscending = rawAppSettings.sortAscending ?: true,
             stateFilters = rawAppSettings.stateFilters ?: emptyList(),
-            monitorIntervalMinutes = rawAppSettings.monitorIntervalMinutes ?: 15)
+            monitorIntervalMinutes = rawAppSettings.monitorIntervalMinutes ?: 15,
+            stackFilters = rawAppSettings.stackFilters ?: emptyList(),
+            alertsOnly = rawAppSettings.alertsOnly ?: false,
+            stateAlertsEnabled = rawAppSettings.stateAlertsEnabled ?: true,
+            notifyOnUnexpectedExit = rawAppSettings.notifyOnUnexpectedExit ?: true,
+            notifyOnUnhealthy = rawAppSettings.notifyOnUnhealthy ?: true,
+            notifyOnCleanExit = rawAppSettings.notifyOnCleanExit ?: false,
+            cardCharts = rawAppSettings.cardCharts ?: true,
+            dynamicColor = rawAppSettings.dynamicColor ?: true)
 
         val lastUsedCred: Credential? = getLatestActivityUser(credentials)
 

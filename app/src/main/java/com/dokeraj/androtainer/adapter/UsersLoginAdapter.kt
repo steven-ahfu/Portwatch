@@ -60,7 +60,7 @@ class UsersLoginAdapter(
                 etPass.text = currentItem.pwd
             }
 
-            mainActiviy.showGenericSnack(context,homeView,"Loaded `${currentItem.username}` credentials!", R.color.blue_main, R.color.dis3)
+            mainActiviy.showGenericSnack(context,homeView,"Loaded `${currentItem.username}` credentials!", R.color.md_theme_primary, R.color.md_theme_surfaceContainer)
             usersDrawerLayout.close()
         }
     }

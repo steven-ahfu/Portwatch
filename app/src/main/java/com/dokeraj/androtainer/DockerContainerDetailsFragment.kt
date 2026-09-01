@@ -15,6 +15,20 @@ import com.dokeraj.androtainer.dialogs.ThresholdDialog
 import com.dokeraj.androtainer.globalvars.GlobalApp
 import com.dokeraj.androtainer.models.ContainerActionType
 import com.dokeraj.androtainer.models.ContainerStateType
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.dokeraj.androtainer.globalvars.StatsHistoryStore
+import com.dokeraj.androtainer.models.HealthState
+import com.dokeraj.androtainer.util.PortFormatter
+import com.dokeraj.androtainer.util.StatusFormatter
+import java.text.SimpleDateFormat
+import java.util.Date
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import com.dokeraj.androtainer.models.Kontainer
 import com.dokeraj.androtainer.models.KontainerInspectInfo
 import com.dokeraj.androtainer.models.KontainerStats
@@ -37,6 +51,11 @@ import java.util.Locale.getDefault
 
 @AndroidEntryPoint
 class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_container_details) {
+
+    private val args: DockerContainerDetailsFragmentArgs by navArgs()
+
+    /** last sample, so the alerts dialog can show current usage and suggest limits */
+    private var latestStats: KontainerStats? = null
     private var _binding: FragmentDockerContainerDetailsBinding? = null
     private val binding get() = _binding!!
     var isDeletingNow: Boolean = false
@@ -46,7 +65,6 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentDockerContainerDetailsBinding.bind(view)
 
-        val args: DockerContainerDetailsFragmentArgs by navArgs()
 
         /** how to instantiate a viewModel object*/
         val model = ViewModelProvider(requireActivity()).get(DockerListerViewModel::class.java)
@@ -82,21 +100,30 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 globActivity.showGenericSnack(requireContext(),
                     requireView(),
                     "Please wait until the ${selectedContainer.name} is deleted",
-                    R.color.dis4,
-                    R.color.blue_main)
+                    R.color.md_theme_surfaceContainerHigh,
+                    R.color.md_theme_primary)
             else if (isActionInFlight)
                 globActivity.showGenericSnack(requireContext(),
                     requireView(),
                     "Please wait for the current action to finish",
-                    R.color.dis4,
-                    R.color.blue_main)
+                    R.color.md_theme_surfaceContainerHigh,
+                    R.color.md_theme_primary)
             else
                 model.setStateEvent(MainStateEvent.SetSuccess)
         }
 
         currentState = selectedContainer.state
         initActionButtons(model, globalVars, selectedContainer)
-        fetchDetailExtras(model, globalVars, selectedContainer)
+        // Poll while this screen is visible. A single fetch on entry can never
+        // build a trend, and the background worker only runs every 15 min.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    fetchDetailExtras(model, globalVars, selectedContainer)
+                    delay(STATS_POLL_MS)
+                }
+            }
+        }
         subscribeDetailExtrasObserver(model)
 
         logoToDisplay?.let {
@@ -110,30 +137,53 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
 
-        // show textview telling to do a long press in order to delete the container
-        binding.btnContainerDelete.root.setOnClickListener {
-            val markwon = Markwon.builder(requireContext()).build()
+        /**
+         * Deleting used to happen on a bare long-press with no confirmation, and
+         * the request always sends force=true and v=1 - so a stray long-press
+         * destroyed a running container AND its volumes silently. It now takes an
+         * explicit, clearly worded confirmation, and the destructive action is
+         * not the default button.
+         */
+        fun confirmDelete() {
+            val body = buildString {
+                append(getString(R.string.delete_container_body))
+                if (currentState == ContainerStateType.RUNNING) {
+                    append(" ")
+                    append(getString(R.string.delete_container_running))
+                }
+            }
 
-            markwon.setMarkdown(binding.tvBtnRemoveContainerDescription,
-                getString(R.string.deletingContainerNote).replace("{containerName}",
-                    selectedContainer.name))
+            val dialog = MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.delete_container_title, selectedContainer.name))
+                .setMessage(body)
+                .setNegativeButton(R.string.cancel) { d, _ -> d.dismiss() }
+                .setPositiveButton(R.string.delete_container_confirm) { d, _ ->
+                    d.dismiss()
+                    val fullUrl =
+                        getString(R.string.removeDockerContainer).replace("{baseUrl}",
+                            globalVars.currentUser!!.serverUrl.removeSuffix("/"))
+                            .replace("{containerId}", selectedContainer.id)
+                            .replace("{endpointId}",
+                                globalVars.currentUser!!.currentEndpoint.id.toString())
 
-            binding.tvBtnRemoveContainerDescription.visibility = View.VISIBLE
+                    model.setStateEvent(MainStateEvent.DeleteContaier(
+                        globalVars.currentUser!!.jwt!!,
+                        fullUrl,
+                        globalVars.currentUser!!.isUsingApiKey,
+                        selectedContainer))
+                }
+                .show()
+
+            // Destructive confirm reads in the error role, and is not pre-focused.
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.apply {
+                setTextColor(MaterialColors.getColor(this,
+                    androidx.appcompat.R.attr.colorError))
+            }
         }
 
-        // on long press - delete the docker container and go back to docker lister
+        binding.btnContainerDelete.root.setOnClickListener { confirmDelete() }
         binding.btnContainerDelete.root.setOnLongClickListener {
-            val fullUrl =
-                getString(R.string.removeDockerContainer).replace("{baseUrl}",
-                    globalVars.currentUser!!.serverUrl.removeSuffix("/"))
-                    .replace("{containerId}", selectedContainer.id)
-                    .replace("{endpointId}", globalVars.currentUser!!.currentEndpoint.id.toString())
-
-            model.setStateEvent(MainStateEvent.DeleteContaier(globalVars.currentUser!!.jwt!!,
-                fullUrl,
-                globalVars.currentUser!!.isUsingApiKey,
-                selectedContainer))
-
+            confirmDelete()
             true
         }
 
@@ -145,7 +195,6 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         mainActivity: MainActiviy,
         btnDeleteState: BtnDeleteContainer,
     ) {
-        val args: DockerContainerDetailsFragmentArgs by navArgs()
         dataViewModel.dataState.observe(viewLifecycleOwner, { ds ->
             when (ds) {
                 is DataState.Success<List<Kontainer>> -> {
@@ -160,8 +209,8 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                     mainActivity.showGenericSnack(requireContext(),
                         requireView(),
                         "Error deleting container! Please try again.",
-                        R.color.white,
-                        R.color.orange_warning)
+                        R.color.md_theme_onError,
+                        R.color.status_unhealthy)
                 }
                 is DataState.DeleteLoading -> {
                     isDeletingNow = true
@@ -186,8 +235,8 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                     mainActivity.showGenericSnack(requireContext(),
                         requireView(),
                         "Action failed! Refresh the list and try again.",
-                        R.color.white,
-                        R.color.orange_warning)
+                        R.color.md_theme_onError,
+                        R.color.status_unhealthy)
                 }
                 is DataState.None -> {
                 }
@@ -244,7 +293,7 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         }
 
         binding.btnActionAlerts.setOnClickListener {
-            ThresholdDialog(selectedContainer.name)
+            ThresholdDialog(selectedContainer.name, latestStats?.cpuPct, latestStats?.memUsedMib)
                 .show(parentFragmentManager, "Container Thresholds")
         }
     }
@@ -287,6 +336,11 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
     }
 
     /** stats (running only) + inspect for this page — flows through detailExtras */
+    private companion object {
+        /** Matches StatsHistoryStore.SLOT_SECONDS so one poll fills one slot. */
+        const val STATS_POLL_MS = 30_000L
+    }
+
     private fun fetchDetailExtras(
         model: DockerListerViewModel,
         globalVars: GlobalApp,
@@ -310,115 +364,99 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
             when (ds) {
                 is DataState.Loading -> {
                     binding.liStatsLoading.visibility = View.VISIBLE
-                    binding.tvStatsContent.visibility = View.GONE
                 }
                 is DataState.Success -> {
                     binding.liStatsLoading.visibility = View.GONE
-                    binding.tvStatsContent.visibility = View.VISIBLE
-                    binding.tvStatsContent.text = formatStats(ds.data.first, ds.data.second)
+                    renderStats(ds.data.first, ds.data.second)
                 }
                 is DataState.Error -> {
                     binding.liStatsLoading.visibility = View.GONE
-                    binding.tvStatsContent.visibility = View.VISIBLE
-                    binding.tvStatsContent.text = getString(R.string.stats_unavailable)
+                    renderStats(null, null)
                 }
                 else -> {}
             }
         })
     }
 
-    private fun formatStats(stats: KontainerStats?, inspect: KontainerInspectInfo?): String {
-        val lines = mutableListOf<String>()
+    /** Push the latest sample plus the persisted series into the two charts. */
+    private fun renderStats(stats: KontainerStats?, inspect: KontainerInspectInfo?) {
+        binding.tvFactRestarts.text =
+            inspect?.restartCount?.toString() ?: getString(R.string.fact_none)
 
-        stats?.let {
-            lines += String.format(getDefault(), "CPU: %.1f%%", it.cpuPct)
-            lines += String.format(getDefault(),
-                "Memory: %.1f MiB / %.1f MiB (%.1f%%)",
-                it.memUsedMib, it.memLimitMib, it.memPct)
-        } ?: run {
-            lines += "CPU / Memory: n/a (container not running)"
+        latestStats = stats
+
+        if (stats != null) {
+            binding.tvCpuValue.text = String.format(getDefault(), "%.1f%%", stats.cpuPct)
+            binding.tvMemValue.text = String.format(getDefault(), "%.0f MiB", stats.memUsedMib)
+            binding.tvMemSub.text =
+                getString(R.string.mem_of_limit, stats.memLimitMib, stats.memPct)
+
+            // Persist so the trend survives leaving the screen and app restarts.
+            StatsHistoryStore.record(requireContext(),
+                mapOf(args.dContainer.id to (stats.cpuPct to stats.memUsedMib)))
+        } else {
+            binding.tvCpuValue.text = getString(R.string.fact_none)
+            binding.tvMemValue.text = getString(R.string.fact_none)
+            binding.tvMemSub.text = ""
         }
 
-        inspect?.let { info ->
-            info.healthStatus?.let { hs ->
-                val streak = info.failingStreak?.takeIf { it > 0 }
-                    ?.let { " (failing streak: $it)" } ?: ""
-                lines += "Health: $hs$streak"
-            }
-            lines += "Restart count: ${info.restartCount}"
-            if (info.oomKilled)
-                lines += "⚠ OOM-killed (exit code ${info.exitCode ?: "?"})"
-        }
-
-        return lines.joinToString("\n")
+        val history = StatsHistoryStore.readFor(requireContext(), args.dContainer.id)
+        // A chart with one sample is a blank band; hide it until there is a line.
+        binding.sparkCpu.visibility = if (history.hasCpu) View.VISIBLE else View.GONE
+        binding.sparkMem.visibility = if (history.hasMem) View.VISIBLE else View.GONE
+        binding.sparkCpu.setSeries(history.cpu,
+            MaterialColors.getColor(binding.sparkCpu, com.google.android.material.R.attr.colorTertiary),
+            100f)
+        binding.sparkMem.setSeries(history.mem,
+            MaterialColors.getColor(binding.sparkMem, com.google.android.material.R.attr.colorSecondary))
+        binding.tvStatsSpan.text =
+            if (history.spanMinutes >= 2) getString(R.string.stats_span, history.spanMinutes)
+            else getString(R.string.stats_span_short)
     }
 
+    /**
+     * Bind the structured facts.
+     *
+     * Was one Markwon-rendered string of "### Heading" + bullet lines, which
+     * rendered a debug dump. Short comparable facts go in the two-column grid;
+     * long ones (image, ports, mounts) get their own full-width card.
+     */
     private fun setContainerDetails(container: Kontainer) {
-        val markwon = Markwon.builder(requireContext())
-            .usePlugin(object : AbstractMarkwonPlugin() {
-                override fun configureTheme(builder: MarkwonTheme.Builder) {
-                    builder
-                        .codeTextColor(ContextCompat.getColor(requireContext(), R.color.blue_main))
-                        .linkColor(ContextCompat.getColor(requireContext(), R.color.teal_200))
-                }
-            })
-            .usePlugin(LinkifyPlugin.create(Linkify.EMAIL_ADDRESSES or Linkify.WEB_URLS))
-            .build()
+        binding.tvFactState.text = container.state.name.lowercase(getDefault())
+        binding.tvFactHealth.text = when (container.health) {
+            HealthState.NONE -> getString(R.string.fact_none)
+            else -> container.health.name.lowercase(getDefault())
+        }
+        binding.tvFactHealth.setTextColor(
+            MaterialColors.getColor(binding.tvFactHealth, when (container.health) {
+                HealthState.UNHEALTHY -> androidx.appcompat.R.attr.colorError
+                else -> com.google.android.material.R.attr.colorOnSurface
+            }))
 
-        val id = "### ID\n- *${container.id}*\n"
+        binding.tvFactUptime.text = StatusFormatter.uptimeLine(container.status)
+        binding.tvFactNetwork.text = container.hostConfig.networkMode
+        binding.tvFactStack.text = container.stackName ?: getString(R.string.fact_none)
+        binding.tvFactCreated.text = SimpleDateFormat("yyyy-MM-dd HH:mm", getDefault())
+            .format(Date(container.created * 1000))
+        binding.tvFactId.text = container.id.take(12)
+        binding.tvFactImage.text = container.pulledImage
 
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-            .withZone(ZoneId.systemDefault())
-        val createdDate = formatter.format(ofEpochSecond(container.created))
-        val formattedDate = "### Date Created\n- ${createdDate}\n"
+        val maintainer = container.maintainerInfo.maintainer
+        if (maintainer.isNullOrBlank()) {
+            binding.tvFactMaintainer.visibility = View.GONE
+        } else {
+            binding.tvFactMaintainer.visibility = View.VISIBLE
+            binding.tvFactMaintainer.text = maintainer
+        }
 
-        val imageName = "### Image\n- ${container.pulledImage}\n"
+        val ports = PortFormatter.formatDetailed(container.ports)
+        binding.tvFactPorts.text =
+            if (ports.isEmpty()) getString(R.string.fact_no_ports) else ports.joinToString("\n")
 
-        val maintainer: String = container.maintainerInfo.maintainer?.let {
-            val maintainerUrl: String =
-                container.maintainerInfo.url?.let { url -> "- url: ${url}\n" } ?: ""
-            "### Maintainer Info\n- name: ${container.maintainerInfo.maintainer}\n${maintainerUrl}"
-        } ?: ""
-
-        val hostConfig = "### Host Config\n- Network Mode: `${container.hostConfig.networkMode}`\n"
-
-        val allMounts: String =
-            if (container.mounts.isNotEmpty() && container.mounts.any { m -> m.type == "bind" }) {
-                val mount = "### Mounts [*External* : *Internal*]\n"
-                val mounts: String = container.mounts.filter { m -> m.type == "bind" }.map { m ->
-                    "- `${m.source}`:`${m.destination}`\n"
-                }.joinToString("\n")
-
-                "$mount$mounts"
-            } else
-                ""
-
-        val allPorts: String =
-            if (container.ports.isNotEmpty()) {
-                val port = "### Ports [*PublicPort* : *PrivatePort* - protocol]\n"
-                val ports: String = container.ports.map { p ->
-                    "> `${p.publicPort.let { it } ?: "none"}`:`${p.privatePort}` - **${p.type}**\n"
-                }.distinct().joinToString("\n")
-
-                "$port$ports"
-            } else
-                ""
-
-        val state = "### State\n- ***${
-            container.state.name.lowercase(getDefault())
-                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(getDefault()) else it.toString() }
-        }***\n"
-
-        val status = "### Status\n- ***${
-            container.status.lowercase(getDefault())
-                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(getDefault()) else it.toString() }
-        }***\n"
-
-        val completeInfo =
-            StringBuilder().append(id).append(formattedDate).append(imageName).append(maintainer)
-                .append(hostConfig).append(allMounts).append(allPorts).append(state).append(status)
-        markwon.setMarkdown(binding.tvContainerDetailsInfo,
-            "${completeInfo}")
-
+        val mounts = container.mounts.filter { it.type == "bind" }
+            .map { "${it.source}  →  ${it.destination}" }
+            .distinct()
+        binding.tvFactMounts.text =
+            if (mounts.isEmpty()) getString(R.string.fact_no_mounts) else mounts.joinToString("\n")
     }
 }

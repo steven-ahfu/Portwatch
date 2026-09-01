@@ -45,7 +45,7 @@ class ManageUsersAdapter(
 
         holder.cardHolderLayout.background.colorFilter =
             BlendModeColorFilter(ContextCompat.getColor(context,
-                R.color.dis5), BlendMode.SRC)
+                R.color.md_theme_surfaceContainerHighest), BlendMode.SRC)
 
         if ("${currentItem.serverUrl}.${currentItem.username}" == curLoggedUserKey)
             holder.tvCurrentUser.visibility = View.VISIBLE

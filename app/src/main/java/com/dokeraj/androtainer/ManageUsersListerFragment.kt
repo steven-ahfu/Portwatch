@@ -55,7 +55,7 @@ class ManageUsersListerFragment : Fragment(R.layout.fragment_users_lister) {
             .usePlugin(object : AbstractMarkwonPlugin() {
                 override fun configureTheme(builder: MarkwonTheme.Builder) {
                     builder
-                        .codeTextColor(ContextCompat.getColor(requireContext(), R.color.dis6))
+                        .codeTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_onSurfaceVariant))
                 }
             })
             .build()

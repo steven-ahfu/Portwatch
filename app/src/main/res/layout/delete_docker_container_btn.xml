@@ -14,10 +14,10 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:cardMaxElevation="2dp"
-        android:elevation="2dp"
+        android:elevation="0dp"
         app:cardUseCompatPadding="true"
         app:cardElevation="6dp"
-        app:cardCornerRadius="10dp">
+        app:cardCornerRadius="12dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/clContainerDelete"
@@ -43,7 +43,7 @@
                 android:letterSpacing="0.08"
                 android:text="@string/remove"
                 android:textAllCaps="true"
-                android:textColor="@color/disText2"
+                android:textColor="@color/md_theme_onSurface"
                 android:textSize="15sp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -58,7 +58,7 @@
                 android:layout_height="30dp"
                 android:indeterminate="true"
                 android:visibility="gone"
-                android:indeterminateTint="@color/disText2"
+                android:indeterminateTint="@color/md_theme_onSurface"
                 android:indeterminateTintMode="src_atop"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"

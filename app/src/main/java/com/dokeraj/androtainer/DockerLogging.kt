@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.dokeraj.androtainer.adapter.LoggingAdapter
 import com.dokeraj.androtainer.databinding.FragmentLoggingBinding
 import com.dokeraj.androtainer.globalvars.GlobalApp
@@ -15,6 +16,7 @@ import com.dokeraj.androtainer.interfaces.ApiInterface
 import com.dokeraj.androtainer.interfaces.ApiInterfaceApiKey
 import com.dokeraj.androtainer.models.LogItem
 import com.dokeraj.androtainer.network.RetrofitInstance
+import com.dokeraj.androtainer.util.LogCursor
 import com.dokeraj.androtainer.util.LogTimer
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.ResponseBody
@@ -28,6 +30,28 @@ import java.time.format.DateTimeFormatter
 
 @AndroidEntryPoint
 class DockerLogging : Fragment(R.layout.fragment_logging) {
+    private val logAdapter = LoggingAdapter()
+
+    /*
+     * Incremental fetch state.
+     *
+     * The viewer used to re-download the entire tail (up to 5000 lines) every
+     * few seconds. Docker's `since` lets it ask only for what arrived since the
+     * newest line it already holds.
+     *
+     * The cursor is the newest line's OWN timestamp rather than the client
+     * clock, so it cannot drift against the daemon. `since` is inclusive at
+     * second granularity, so lines sharing that second come back again and are
+     * dropped by [overlapKeys].
+     */
+    /** Docker treats tail=0 as everything inside the `since` window. */
+    private val allSinceCursor = 0
+
+    private var sinceEpochSec: Long = 0L
+    private var overlapKeys: Set<String> = emptySet()
+    private var accumulated: List<LogItem> = emptyList()
+    private val timer = LogTimer()
+
     private var _binding: FragmentLoggingBinding? = null
     private val binding get() = _binding!!
     private val args: DockerLoggingArgs by navArgs()
@@ -47,6 +71,11 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
 
         _binding = FragmentLoggingBinding.bind(view)
 
+        binding.rvLogging.layoutManager = LinearLayoutManager(activity)
+        binding.rvLogging.adapter = logAdapter
+        binding.rvLogging.setHasFixedSize(true)
+        binding.rvLogging.itemAnimator = null
+
         binding.tbContainerLogging.navigationIcon =
             ContextCompat.getDrawable(requireActivity(), R.drawable.ic_back)
 
@@ -65,7 +94,6 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
         binding.srlLogging.isEnabled = true
         binding.srlLogging.isRefreshing = true
 
-        val timer = LogTimer()
 
         if (binding.chpAutoRefresh.isChecked) {
             timer.startTimer(this, baseUrl, endpointId, contId, token, globalVars, isUsingApiKey, binding.chpTimestamp.isChecked)
@@ -82,6 +110,8 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
 
         binding.srlLogging.setOnRefreshListener {
             if (!binding.chpAutoRefresh.isChecked) {
+                // Pull-to-refresh means "reload", so drop the cursor.
+                resetLogCursor()
                 getLogFromRetro(baseUrl,
                     contId,
                     token,
@@ -126,8 +156,8 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
             globActivity.showGenericSnack(requireContext(),
                 requireView(),
                 "Auto refresh interval: ${nextArInterval / 1000} seconds",
-                R.color.blue_main,
-                R.color.dis2)
+                R.color.md_theme_primary,
+                R.color.md_theme_background)
 
             true
         }
@@ -138,6 +168,8 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
                 null,
                 null
             )
+            // Display-only change: re-render what is held rather than refetch.
+            reRenderTimestamps()
         }
 
         binding.chpLinesCount.setOnClickListener {
@@ -149,6 +181,8 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
                 null
             )
             binding.chpLinesCount.text = resources.getQuantityString(R.plurals.lines_count, nextLineCount, nextLineCount)
+            // A different window size needs a full tail, not an incremental top-up.
+            resetLogCursor()
         }
 
         binding.tbContainerLogging.setNavigationOnClickListener {
@@ -161,8 +195,8 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
             globActivity.showGenericSnack(requireContext(),
                 requireView(),
                 eEgg[index],
-                R.color.disText3,
-                R.color.dis2)
+                R.color.status_unhealthy,
+                R.color.md_theme_background)
             true
         }
 
@@ -174,8 +208,8 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
                 globActivity.showGenericSnack(requireContext(),
                     requireView(),
                     "Please wait until the logging request is finished..",
-                    R.color.dis4,
-                    R.color.blue_main)
+                    R.color.md_theme_surfaceContainerHigh,
+                    R.color.md_theme_primary)
         }
     }
 
@@ -197,44 +231,48 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
 
                 val charReader: Reader = body.charStream()
 
-                val lines: List<String> = charReader.readLines().map { x ->
+                val incoming: List<LogItem> = charReader.readLines().mapNotNull { x ->
                     val noANSI = regexANSI.replace(x, "")
                     val noPrintable = regNoPrintable.replace(noANSI, "")
-
+                    // leading byte is the multiplexed stream header remnant
                     val fixedLine = noPrintable.drop(1)
-
-                    val timeFormatted = if (binding.chpTimestamp.isChecked) {
-                        val instant: Instant? = try {
-                            Instant.parse(fixedLine.take(30))
-                        } catch (ex: Exception) {
-                            null
-                        }
-
-                        instant?.let {
-                            val formattedTime = dtf.format(it)
-                            "$formattedTime - ${fixedLine.drop(30)}"
-                        } ?: fixedLine
-
-                    } else
-                        fixedLine
-                    timeFormatted
-                }
-
-                val logItems: List<LogItem> = lines.map { line ->
-                    LogItem(line)
+                    if (fixedLine.isBlank()) return@mapNotNull null
+                    parseLine(fixedLine)
                 }
 
                 charReader.close()
 
-                binding.rvLogging.adapter = LoggingAdapter(logItems)
-                binding.rvLogging.layoutManager = LinearLayoutManager(activity)
-                binding.rvLogging.setHasFixedSize(true)
+                // `since` re-delivers whatever shares the cursor second.
+                val fresh = incoming.filterNot { it.raw in overlapKeys }
+                val merged = (accumulated + fresh).takeLast(numOfRows)
+
+                if (fresh.isNotEmpty()) {
+                    val newest = merged.maxOf { it.epochSec }
+                    if (newest > 0L) {
+                        sinceEpochSec = newest
+                        overlapKeys = merged.filter { it.epochSec == newest }
+                            .map { it.raw }.toSet()
+                    }
+                }
+                accumulated = merged
+                val logItems = merged
+
+                /*
+                 * Only stick to the bottom when the user is already there.
+                 * Previously every poll rebuilt the adapter and force-scrolled to
+                 * the last line, so scrolling up during auto-refresh was
+                 * impossible - the view yanked back within seconds.
+                 */
+                val wasAtBottom = isScrolledToBottom()
+                logAdapter.submitList(logItems) {
+                    if (wasAtBottom && logItems.isNotEmpty()) {
+                        binding.rvLogging.scrollToPosition(logItems.size - 1)
+                    }
+                }
 
                 binding.srlLogging.isRefreshing = false
                 if (binding.chpAutoRefresh.isChecked)
                     binding.srlLogging.isEnabled = false
-
-                binding.rvLogging.scrollToPosition(logItems.size - 1);
 
                 toggleErrorTextView(
                     false,
@@ -278,16 +316,27 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
                 }
             }
 
+        /*
+         * timestamps is always 1, regardless of the chip. The prefix is what
+         * makes a server-side cursor possible; whether the user sees it is a
+         * display decision made in parseLine().
+         *
+         * On the first load ask for the tail; after that ask only for what is
+         * new. A chatty container polled every 3s drops from re-sending its
+         * whole tail to sending the handful of lines actually produced.
+         */
+        val since = sinceEpochSec.toInt()
+        val tail = if (sinceEpochSec == 0L) numOfRows else allSinceCursor
+
         if (isUsingApiKey) {
             RetrofitInstance.retrofitInstance!!
                 .create(ApiInterfaceApiKey::class.java)
-                .getLog(fullPath, jwt, 0, 1, 1, numOfRows, if (useTimestamp) 1 else 0)
+                .getLog(fullPath, jwt, since, 1, 1, tail, 1)
                 .enqueue(callback)
         } else {
             RetrofitInstance.retrofitInstance!!
                 .create(ApiInterface::class.java)
-                .getLog(fullPath, "Bearer $jwt", 0, 1, 1, numOfRows,
-                    if (useTimestamp) 1 else 0)
+                .getLog(fullPath, "Bearer $jwt", since, 1, 1, tail, 1)
                 .enqueue(callback)
         }
     }
@@ -306,6 +355,48 @@ class DockerLogging : Fragment(R.layout.fragment_logging) {
         val indexOfCurrent = listOfItems.indexOf(selectedItem)
         val indexOfNext = (indexOfCurrent + 1) % listOfItems.size
         return listOfItems[indexOfNext]
+    }
+
+    /**
+     * Split a Docker log line into its timestamp and message.
+     *
+     * Splits on the first space rather than taking a fixed 30 characters:
+     * Docker emits RFC3339Nano and trims trailing zeros, so the prefix is not a
+     * fixed width and the old take(30) sliced into the message.
+     */
+    private fun parseLine(fixedLine: String): LogItem =
+        LogCursor.parse(fixedLine, binding.chpTimestamp.isChecked) { dtf.format(it) }
+
+    /** Re-render held lines after the timestamp chip flips, without refetching. */
+    private fun reRenderTimestamps() {
+        if (accumulated.isEmpty()) return
+        accumulated = accumulated.map { item ->
+            if (item.epochSec == 0L) item else parseLine(item.raw)
+        }
+        logAdapter.submitList(accumulated)
+    }
+
+    /** Forget the cursor so the next fetch pulls a full tail again. */
+    private fun resetLogCursor() {
+        sinceEpochSec = 0L
+        overlapKeys = emptySet()
+        accumulated = emptyList()
+    }
+
+    /** Within one row of the end counts as "at the bottom". */
+    private fun isScrolledToBottom(): Boolean {
+        val lm = binding.rvLogging.layoutManager as? LinearLayoutManager ?: return true
+        val last = lm.findLastVisibleItemPosition()
+        return last == RecyclerView.NO_POSITION || last >= logAdapter.itemCount - 2
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        // LogTimer holds this fragment and pokes binding from a coroutine, so it
+        // must not outlive the view.
+        timer.cancelTimer()
+        binding.rvLogging.adapter = null
+        _binding = null
     }
 
     private fun toggleErrorTextView(

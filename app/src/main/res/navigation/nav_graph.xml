@@ -30,6 +30,29 @@
             app:enterAnim="@anim/slide_in_left"
             app:exitAnim="@anim/slide_out_right" />
         <action
+            android:id="@+id/action_dockerListerFragment_to_alertsOverviewFragment"
+            app:destination="@id/alertsOverviewFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_dockerListerFragment_to_stacksFragment"
+            app:destination="@id/stacksFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+
+        <action
+            android:id="@+id/action_dockerListerFragment_to_settingsFragment"
+            app:destination="@id/settingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+
+        <action
             android:id="@+id/action_dockerListerFragment_to_usersListerFragment"
             app:destination="@id/usersListerFragment"
             app:enterAnim="@anim/slide_in_right"
@@ -83,4 +106,51 @@
             android:name="containerName"
             app:argType="string" />
     </fragment>
+
+    <fragment
+        android:id="@+id/alertsOverviewFragment"
+        android:name="com.dokeraj.androtainer.AlertsOverviewFragment"
+        android:label="AlertsOverviewFragment"
+        tools:layout="@layout/fragment_alerts_overview" />
+
+    <fragment
+        android:id="@+id/stacksFragment"
+        android:name="com.dokeraj.androtainer.StacksFragment"
+        android:label="StacksFragment"
+        tools:layout="@layout/fragment_stacks" >
+        <action
+            android:id="@+id/action_stacksFragment_to_stackDetailsFragment"
+            app:destination="@id/stackDetailsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/stackDetailsFragment"
+        android:name="com.dokeraj.androtainer.StackDetailsFragment"
+        android:label="StackDetailsFragment"
+        tools:layout="@layout/fragment_stack_details">
+        <argument
+            android:name="stackName"
+            app:argType="string" />
+        <argument
+            android:name="stackId"
+            android:defaultValue="-1"
+            app:argType="integer" />
+        <action
+            android:id="@+id/action_stackDetailsFragment_to_dockerContainerDetailsFragment"
+            app:destination="@id/dockerContainerDetailsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.dokeraj.androtainer.SettingsFragment"
+        android:label="SettingsFragment"
+        tools:layout="@layout/fragment_settings" />
 </navigation>

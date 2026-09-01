@@ -2,6 +2,7 @@ package com.dokeraj.androtainer.interfaces
 
 import com.dokeraj.androtainer.models.retrofit.Jwt
 import com.dokeraj.androtainer.models.retrofit.PEndpointsResponse
+import com.dokeraj.androtainer.models.retrofit.PUserResponse
 import com.dokeraj.androtainer.models.retrofit.UserCredentials
 import okhttp3.ResponseBody
 import retrofit2.Call
@@ -39,4 +40,11 @@ interface ApiInterface {
         @Query("limit") limit: Int,
         @Query("start") start: Int,
     ): Call<PEndpointsResponse>
+
+    @Headers("Content-Type: application/json")
+    @GET
+    fun getCurrentUser(
+        @Url fullPath: String,
+        @Header("Authorization") auth: String,
+    ): Call<PUserResponse>
 }

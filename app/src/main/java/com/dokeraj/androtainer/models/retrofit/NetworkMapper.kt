@@ -26,9 +26,11 @@ class NetworkMapper @Inject constructor() : EntityMapper<PContainerResponse, Kon
             else -> HealthState.NONE
         }
 
+        val labels: Map<String, String> = entity.labels.orEmpty()
+
         val maintainerInfo: MaintainerInfo =
-            MaintainerInfo(maintainer = entity.maintainerInfo.maintainer,
-                url = entity.maintainerInfo.url)
+            MaintainerInfo(maintainer = labels[DockerLabels.MAINTAINER],
+                url = labels[DockerLabels.URL])
 
         val hostConfig: HostConfig = HostConfig(networkMode = entity.hostConfig.networkMode)
 
@@ -42,8 +44,10 @@ class NetworkMapper @Inject constructor() : EntityMapper<PContainerResponse, Kon
 
         return Kontainer(
             id = entity.id,
-            name = entity.names[0].drop(1).trim()
-                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(getDefault()) else it.toString() },
+            /** Verbatim. Docker names are lowercase and case-sensitive, and the
+             * old title-casing both misrepresented them and stopped them matching
+             * the lowercase com.docker.compose.project label. */
+            name = entity.names[0].drop(1).trim(),
             status = entity.status,
             state = state,
             created = entity.created,
@@ -52,15 +56,18 @@ class NetworkMapper @Inject constructor() : EntityMapper<PContainerResponse, Kon
             hostConfig = hostConfig,
             mounts = mounts,
             ports = ports,
-            health = health
+            health = health,
+            stackName = labels[DockerLabels.COMPOSE_PROJECT]?.takeIf { it.isNotBlank() }
         )
     }
 
     override fun mapToEntity(domainModel: Kontainer): PContainerResponse {
 
-        val maintainerInfo: com.dokeraj.androtainer.models.retrofit.MaintainerInfo =
-            com.dokeraj.androtainer.models.retrofit.MaintainerInfo(maintainer = domainModel.maintainerInfo.maintainer,
-                url = domainModel.maintainerInfo.url)
+        val labels: Map<String, String> = buildMap {
+            domainModel.maintainerInfo.maintainer?.let { put(DockerLabels.MAINTAINER, it) }
+            domainModel.maintainerInfo.url?.let { put(DockerLabels.URL, it) }
+            domainModel.stackName?.let { put(DockerLabels.COMPOSE_PROJECT, it) }
+        }
 
         val hostConfig: com.dokeraj.androtainer.models.retrofit.HostConfig =
             com.dokeraj.androtainer.models.retrofit.HostConfig(networkMode = domainModel.hostConfig.networkMode)
@@ -86,7 +93,7 @@ class NetworkMapper @Inject constructor() : EntityMapper<PContainerResponse, Kon
             state = domainModel.state.name,
             created = domainModel.created,
             pulledImage = domainModel.pulledImage,
-            maintainerInfo = maintainerInfo,
+            labels = labels,
             hostConfig = hostConfig,
             mounts = mount,
             ports = ports

@@ -20,7 +20,7 @@ class BtnLogin(
         if (enable != binding.root.isClickable) {
             binding.root.isClickable = enable
             if (enable) {
-                binding.tvLogin.setTextColor(ContextCompat.getColor(ct, R.color.dis4))
+                binding.tvLogin.setTextColor(ContextCompat.getColor(ct, R.color.md_theme_surfaceContainerHigh))
                 binding.tvLogin.visibility = View.VISIBLE
                 binding.pbLogin.visibility = View.GONE
                 colorTransition.reverseTransition(200)
@@ -28,7 +28,7 @@ class BtnLogin(
                 binding.pbLogin.animation = fadeIn
                 colorTransition.startTransition(200)
                 binding.tvLogin.visibility = View.GONE
-                binding.tvLogin.setTextColor(ContextCompat.getColor(ct, R.color.dis6))
+                binding.tvLogin.setTextColor(ContextCompat.getColor(ct, R.color.md_theme_onSurfaceVariant))
                 binding.pbLogin.visibility = View.VISIBLE
             }
         }

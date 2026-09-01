@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.dokeraj.androtainer.models.AlertState
 import com.dokeraj.androtainer.models.ContainerThreshold
 import com.dokeraj.androtainer.models.Credential
+import com.dokeraj.androtainer.models.retrofit.AppSettings
 import com.dokeraj.androtainer.models.CredentialDeserializer
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -27,6 +28,17 @@ object MonitorStore {
     fun writeThresholds(context: Context, thresholds: List<ContainerThreshold>) {
         val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
         prefs.edit { putString(PermaVals.CONTAINER_THRESHOLDS, Gson().toJson(thresholds)) }
+    }
+
+    /** AppSettings straight from prefs; the worker has no hydrated GlobalApp. */
+    fun readAppSettings(context: Context): AppSettings? {
+        val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
+        val json = prefs.getString(PermaVals.APP_SETTINGS, null) ?: return null
+        return try {
+            Gson().fromJson(json, AppSettings::class.java)
+        } catch (e: Exception) {
+            null
+        }
     }
 
     fun readAlertState(context: Context): AlertState {

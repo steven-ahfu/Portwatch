@@ -48,9 +48,9 @@ class DockerEndpointAdapter(
         holder.tvUrl.text = currentItem.url
 
         if (globalApp.currentUser!!.currentEndpoint.id == currentItem.id) {
-            setCardStyle(R.color.disText2, R.color.disGreen, holder)
+            setCardStyle(R.color.md_theme_onSurface, R.color.status_running_container, holder)
         } else {
-            setCardStyle(R.color.loggingText, R.color.dis1, holder)
+            setCardStyle(R.color.log, R.color.md_theme_surfaceContainerLowest, holder)
         }
 
         holder.llEndpoint.setOnClickListener {

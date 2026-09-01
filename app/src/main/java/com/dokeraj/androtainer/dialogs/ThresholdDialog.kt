@@ -1,75 +1,112 @@
 package com.dokeraj.androtainer.dialogs
 
+import android.app.Dialog
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import com.dokeraj.androtainer.MainActiviy
+import com.dokeraj.androtainer.R
 import com.dokeraj.androtainer.databinding.FragmentThresholdDialogBinding
 import com.dokeraj.androtainer.globalvars.GlobalApp
 import com.dokeraj.androtainer.globalvars.MonitorStore
 import com.dokeraj.androtainer.models.ContainerThreshold
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Locale
+import kotlin.math.ceil
+import kotlin.math.max
 
-/** Per-container CPU/memory alert thresholds + the global poll interval. */
-class ThresholdDialog(private val containerName: String) : DialogFragment() {
+/**
+ * Per-container CPU/memory alert thresholds.
+ *
+ * Built on MaterialAlertDialogBuilder so it gets the M3 shape, scrim and button
+ * layout instead of a hand-rolled panel. When the caller knows the container's
+ * current usage it is passed in, and used two ways: as the field placeholder,
+ * and to derive a suggested limit — picking a number out of the air is the part
+ * people get stuck on.
+ */
+class ThresholdDialog(
+    private val containerName: String,
+    private val currentCpuPct: Double? = null,
+    private val currentMemMib: Double? = null,
+) : DialogFragment() {
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        val binding = FragmentThresholdDialogBinding.inflate(inflater, container, false)
-
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val binding = FragmentThresholdDialogBinding.inflate(layoutInflater)
         val globActivity = requireActivity() as MainActiviy
         val globalVars = globActivity.application as GlobalApp
 
-        binding.tvThresholdTitle.text =
-            String.format(Locale.getDefault(), "Alerts for %s", containerName)
-
-        // seed from persisted values
         val existing = MonitorStore.readThresholds(requireContext())
-            .firstOrNull { it.containerName == containerName }
+            .firstOrNull { it.containerName.equals(containerName, ignoreCase = true) }
         existing?.cpuPct?.let { binding.etCpuThreshold.setText(trimNumber(it)) }
         existing?.memMib?.let { binding.etMemThreshold.setText(trimNumber(it)) }
+
+        // Suggestions: comfortably above what it uses now, so a normal day does
+        // not page you, but low enough to catch a runaway.
+        val cpuSuggestion = suggestCpu(currentCpuPct)
+        val memSuggestion = suggestMem(currentMemMib)
+
+        binding.tilCpu.helperText = if (currentCpuPct != null)
+            getString(R.string.alerts_cpu_helper, currentCpuPct, cpuSuggestion)
+        else getString(R.string.alerts_cpu_helper_nostats, cpuSuggestion)
+        binding.tilCpu.isHelperTextEnabled = true
+        binding.etCpuThreshold.hint = cpuSuggestion.toString()
+
+        binding.tilMem.helperText = if (currentMemMib != null && memSuggestion != null)
+            getString(R.string.alerts_mem_helper, currentMemMib, memSuggestion)
+        else getString(R.string.alerts_mem_helper_nostats)
+        binding.tilMem.isHelperTextEnabled = true
+        memSuggestion?.let { binding.etMemThreshold.hint = it.toString() }
 
         val currentInterval = globalVars.appSettings?.monitorIntervalMinutes ?: 15
         binding.actvMonitorInterval.setText(
             String.format(Locale.US, "%d min", currentInterval), false)
 
-        binding.btnThresholdCancel.setOnClickListener { dismiss() }
+        val builder = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.alerts_title, containerName))
+            .setView(binding.root)
+            .setNegativeButton(R.string.cancel) { d, _ -> d.dismiss() }
+            .setPositiveButton(R.string.save) { _, _ ->
+                val cpu = binding.etCpuThreshold.text?.toString()?.toDoubleOrNull()
+                val mem = binding.etMemThreshold.text?.toString()?.toDoubleOrNull()
 
-        binding.btnThresholdDelete.setOnClickListener {
-            val remaining = MonitorStore.readThresholds(requireContext())
-                .filterNot { it.containerName == containerName }
-            MonitorStore.writeThresholds(requireContext(), remaining)
-            globActivity.syncMonitorWork()
-            dismiss()
+                val others = MonitorStore.readThresholds(requireContext())
+                    .filterNot { it.containerName.equals(containerName, ignoreCase = true) }
+                // both blank is the same as removing the alert
+                val updated = if (cpu != null || mem != null)
+                    others + ContainerThreshold(containerName, cpuPct = cpu, memMib = mem)
+                else others
+                MonitorStore.writeThresholds(requireContext(), updated)
+
+                val picked = binding.actvMonitorInterval.text?.toString()
+                    ?.takeWhile { c -> c.isDigit() }?.toIntOrNull() ?: currentInterval
+                globActivity.setGlobalAppSettings(monitorIntervalMinutes = picked)
+
+                globActivity.syncMonitorWork()
+                globActivity.requestNotificationPermissionIfNeeded()
+            }
+
+        if (existing != null) {
+            builder.setNeutralButton(R.string.alerts_remove) { _, _ ->
+                val remaining = MonitorStore.readThresholds(requireContext())
+                    .filterNot { it.containerName.equals(containerName, ignoreCase = true) }
+                MonitorStore.writeThresholds(requireContext(), remaining)
+                globActivity.syncMonitorWork()
+            }
         }
 
-        binding.btnThresholdSave.setOnClickListener {
-            val cpu = binding.etCpuThreshold.text?.toString()?.toDoubleOrNull()
-            val mem = binding.etMemThreshold.text?.toString()?.toDoubleOrNull()
+        return builder.create()
+    }
 
-            val others = MonitorStore.readThresholds(requireContext())
-                .filterNot { it.containerName == containerName }
-            val updated = if (cpu != null || mem != null)
-                others + ContainerThreshold(containerName, cpuPct = cpu, memMib = mem)
-            else
-                others // both blank = same as remove
-            MonitorStore.writeThresholds(requireContext(), updated)
+    /** Headroom over current usage, floored at 50% and capped at 95%. */
+    private fun suggestCpu(current: Double?): Int {
+        val base = current ?: 0.0
+        return ceil(max(50.0, base * 2.0)).toInt().coerceAtMost(95)
+    }
 
-            val pickedInterval = binding.actvMonitorInterval.text?.toString()
-                ?.takeWhile { c -> c.isDigit() }?.toIntOrNull() ?: currentInterval
-            globActivity.setGlobalAppSettings(monitorIntervalMinutes = pickedInterval)
-
-            globActivity.syncMonitorWork()
-            globActivity.requestNotificationPermissionIfNeeded()
-            dismiss()
-        }
-
-        return binding.root
+    /** ~1.5x current, rounded to a friendly 64 MiB step. */
+    private fun suggestMem(current: Double?): Int? {
+        if (current == null || current <= 0.0) return null
+        val target = max(128.0, current * 1.5)
+        return (ceil(target / 64.0) * 64).toInt()
     }
 
     private fun trimNumber(value: Double): String =

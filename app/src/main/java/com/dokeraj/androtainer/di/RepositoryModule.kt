@@ -3,7 +3,9 @@ package com.dokeraj.androtainer.di
 import com.dokeraj.androtainer.interfaces.KontainerRetrofit
 import com.dokeraj.androtainer.models.retrofit.NetworkMapper
 import com.dokeraj.androtainer.models.retrofit.StatsNetworkMapper
+import com.dokeraj.androtainer.models.retrofit.StackNetworkMapper
 import com.dokeraj.androtainer.repositories.DockerListerRepo
+import com.dokeraj.androtainer.repositories.StacksRepo
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,5 +24,14 @@ object RepositoryModule {
         statsNetworkMapper: StatsNetworkMapper,
     ): DockerListerRepo {
         return DockerListerRepo(kontainerRetrofit, networkMapper, statsNetworkMapper)
+    }
+
+    @Singleton
+    @Provides
+    fun provideStacksRepository(
+        kontainerRetrofit: KontainerRetrofit,
+        stackNetworkMapper: StackNetworkMapper,
+    ): StacksRepo {
+        return StacksRepo(kontainerRetrofit, stackNetworkMapper)
     }
 }

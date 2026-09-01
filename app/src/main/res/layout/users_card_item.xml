@@ -4,11 +4,11 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardCornerRadius="5dp"
+    app:cardCornerRadius="12dp"
     android:layout_marginTop="5dp"
     app:cardPreventCornerOverlap="false"
     app:cardMaxElevation="0dp"
-    android:elevation="10dp"
+    android:elevation="0dp"
     app:cardUseCompatPadding="false"
     app:cardElevation="0dp">
 
@@ -16,7 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/usersCardHolderLayout"
-        android:background="@color/dis5">
+        android:background="@color/md_theme_surfaceContainerHighest">
 
         <TextView
             android:id="@+id/tvCardUsername"
@@ -27,7 +27,7 @@
             android:paddingBottom="10dp"
             android:gravity="start"
             android:text="@string/docker_name"
-            android:textColor="@color/disText2"
+            android:textColor="@color/md_theme_onSurface"
             android:textSize="20sp"
             app:layout_constraintStart_toEndOf="@+id/ivUser"
             app:layout_constraintTop_toBottomOf="@+id/tvServerUrl" />
@@ -42,7 +42,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_web_link"
-            app:tint="@color/disText1" />
+            app:tint="@color/md_theme_onSurfaceVariant" />
 
         <TextView
             android:id="@+id/tvServerUrl"
@@ -53,7 +53,7 @@
             tools:text="Https://nesto.com/portainer"
             android:paddingStart="26dp"
             android:paddingEnd="26dp"
-            android:textColor="@color/disText1"
+            android:textColor="@color/md_theme_onSurfaceVariant"
             android:textSize="12.2sp"
             app:layout_constraintStart_toEndOf="@+id/ivLinkUrl"
             app:layout_constraintTop_toTopOf="parent" />
@@ -68,7 +68,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvServerUrl"
             app:srcCompat="@drawable/ic_person_login"
-            app:tint="@color/disText2" />
+            app:tint="@color/md_theme_onSurface" />
 
         <TextView
             android:id="@+id/tvLoggedUserWarrning"
@@ -78,7 +78,7 @@
             android:layout_marginTop="5dp"
             android:paddingBottom="9dp"
             android:text="@string/logged_in_user_warning"
-            android:textColor="@color/blue_main"
+            android:textColor="@color/md_theme_primary"
             android:textSize="16sp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
@@ -92,7 +92,7 @@
             android:layout_marginTop="5dp"
             android:paddingBottom="9dp"
             android:text="@string/api_key_user"
-            android:textColor="@color/orange_warning"
+            android:textColor="@color/status_unhealthy"
             android:textSize="16sp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
@@ -105,9 +105,9 @@
             android:layout_marginStart="16dp"
             android:layout_marginBottom="10dp"
             android:width="110dp"
-            android:backgroundTint="@color/disRed"
+            android:backgroundTint="@color/status_exited_container"
             android:text="@string/delete"
-            android:textColor="@color/disText2"
+            android:textColor="@color/md_theme_onSurface"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"

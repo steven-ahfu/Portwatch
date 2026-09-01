@@ -1,77 +1,210 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Container list card.
+
+  Neutral surface + a state rail, rather than tinting the whole card one of six
+  state colors: six competing fills down a list destroys scannability and was a
+  large part of why the old list read as one grey mass. Hierarchy comes from
+  tone (surfaceContainer on background), so there is no stroke and no shadow.
+
+  Right-hand tags live in their own column so they collapse cleanly. Constraining
+  them to each other directly meant a container with no health chip rendered its
+  stack tag against the chip's collapsed position, halfway down the card.
+-->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardHolderLayout"
-    style="@style/Widget.Material3.CardView.Filled"
+    style="@style/Widget.AndroTainer.CardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="6dp"
-    android:layout_marginVertical="5dp"
+    android:layout_marginHorizontal="@dimen/screen_margin_horizontal"
+    android:layout_marginVertical="@dimen/space_1"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/dis3"
-    app:cardCornerRadius="24dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/dis7"
-    app:strokeWidth="1dp">
+    android:foreground="?attr/selectableItemBackground">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="108dp"
-        android:padding="16dp">
+        android:minHeight="72dp">
+
+        <!--
+          Trend behind the content, not beside it. First child so it paints
+          underneath, anchored to the bottom edge, and heavily transparent so the
+          name and metrics on top stay the thing you actually read.
+          Hidden entirely when the setting is off.
+        -->
+        <com.dokeraj.androtainer.view.SparklineView
+            android:id="@+id/sparkCard"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/card_chart_height"
+            android:alpha="0.22"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:visibility="visible" />
+
+        <!-- State rail: the only place container state is colored. -->
+        <View
+            android:id="@+id/vStateRail"
+            android:layout_width="4dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/space_2"
+            android:layout_marginVertical="@dimen/space_3"
+            android:background="@drawable/bg_state_rail"
+            android:backgroundTint="@color/status_running"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Tag column: alert bell + health chip, then the stack tag. -->
+        <LinearLayout
+            android:id="@+id/llCardTags"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_2"
+            android:layout_marginEnd="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_3"
+            android:gravity="end"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- Shown when this container has a threshold alert configured. -->
+                <ImageView
+                    android:id="@+id/ivAlertBell"
+                    android:layout_width="@dimen/icon_size_small"
+                    android:layout_height="@dimen/icon_size_small"
+                    android:layout_marginEnd="@dimen/space_1"
+                    android:contentDescription="@string/alert_configured"
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/ic_bell"
+                    app:tint="?attr/colorPrimary"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/tvStateChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_state_chip"
+                    android:backgroundTint="@color/status_unhealthy_container"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="1dp"
+                    android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                    android:textColor="@color/status_on_unhealthy_container"
+                    android:visibility="gone"
+                    tools:text="unhealthy"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <!-- Compose project, from the com.docker.compose.project label.
+                 Hidden for anything not started by Compose. -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tvStackTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:background="@drawable/bg_state_chip"
+                android:backgroundTint="?attr/colorSurfaceContainerHighest"
+                android:drawablePadding="4dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:maxWidth="140dp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="1dp"
+                android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_stack"
+                app:drawableTint="?attr/colorOnSurfaceVariant"
+                tools:text="immich"
+                tools:visibility="visible" />
+        </LinearLayout>
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/etDockerName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_3"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-            android:textColor="@color/disText2"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSurface"
+            app:layout_constraintEnd_toStartOf="@+id/llCardTags"
+            app:layout_constraintStart_toEndOf="@+id/vStateRail"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="Audiobookshelf" />
-
-        <ImageView
-            android:id="@+id/statusIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginTop="8dp"
-            android:contentDescription="@string/status_icon"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/etDockerName"
-            app:srcCompat="@drawable/ic_docker_status"
-            app:tint="@color/status_running" />
+            tools:text="immich_machine_learning" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/etDockerStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-            android:textColor="@color/disText1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/statusIcon"
-            app:layout_constraintTop_toTopOf="@+id/statusIcon"
-            tools:text="Up 12 hours (healthy)" />
+            android:layout_marginStart="@dimen/space_4"
+            android:layout_marginEnd="@dimen/space_2"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintEnd_toStartOf="@+id/llCardTags"
+            app:layout_constraintStart_toEndOf="@+id/vStateRail"
+            app:layout_constraintTop_toBottomOf="@+id/etDockerName"
+            tools:text="Up 12 hours" />
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/tvCardStats"
+        <!--
+          Metadata row. Deliberately onSurfaceVariant, never the accent: CPU and
+          memory are data, and painting data in the brand color was the single
+          loudest "this is not an M3 app" tell on the old card.
+        -->
+        <LinearLayout
+            android:id="@+id/llCardMeta"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-            android:textColor="@color/blue_main"
-            android:visibility="gone"
+            android:layout_marginStart="@dimen/space_4"
+            android:layout_marginEnd="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_2"
+            android:layout_marginBottom="@dimen/space_3"
+            android:baselineAligned="true"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/statusIcon"
-            tools:text="CPU 2.1%   •   Memory 480 MiB (2.4%)"
-            tools:visibility="visible" />
+            app:layout_constraintStart_toEndOf="@+id/vStateRail"
+            app:layout_constraintTop_toBottomOf="@+id/etDockerStatus">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tvCardStats"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                tools:text="CPU 22.9%   MEM 3186 MiB"
+                tools:visibility="visible" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tvCardPorts"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_3"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                tools:text=":8080  ·  :2283"
+                tools:visibility="visible" />
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

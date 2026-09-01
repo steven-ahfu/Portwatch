@@ -19,12 +19,12 @@
         android:elevation="0dp"
         app:cardUseCompatPadding="false"
         app:cardElevation="0dp"
-        app:cardBackgroundColor="@color/dis6"
-        app:cardCornerRadius="22dp">
+        app:cardBackgroundColor="@color/md_theme_onSurfaceVariant"
+        app:cardCornerRadius="12dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/clLister"
-            android:background="@color/blue_main"
+            android:background="@color/md_theme_primary"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
@@ -35,7 +35,7 @@
                 android:letterSpacing="0.08"
                 android:text="@string/starting"
                 android:textAllCaps="true"
-                android:textColor="@color/dis4"
+                android:textColor="@color/md_theme_surfaceContainerHigh"
                 android:textSize="12sp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -50,7 +50,7 @@
                 android:layout_height="25dp"
                 android:indeterminate="true"
                 android:layout_marginEnd="5dp"
-                android:indeterminateTint="@color/dis4"
+                android:indeterminateTint="@color/md_theme_surfaceContainerHigh"
                 android:indeterminateTintMode="src_atop"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/tvLister"

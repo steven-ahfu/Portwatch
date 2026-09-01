@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stack page. Redeploy lives here rather than on every list row: it restarts
+  running services, so it belongs behind a deliberate navigation plus a
+  confirmation, not under a thumb scrolling a list.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/tbStackDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:minHeight="?attr/actionBarSize"
+        app:layout_constraintTop_toTopOf="parent"
+        app:titleTextAppearance="?attr/textAppearanceTitleLarge"
+        tools:title="immich" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/space_8"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tbStackDetails">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.AndroTainer.CardView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="@dimen/space_2">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                style="@style/AndroTainer.FactLabel"
+                                android:text="@string/stack_fact_state" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:id="@+id/tvStackFactState"
+                                style="@style/AndroTainer.FactValue"
+                                tools:text="5 of 5 running" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                style="@style/AndroTainer.FactLabel"
+                                android:text="@string/stack_fact_type" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:id="@+id/tvStackFactType"
+                                style="@style/AndroTainer.FactValue"
+                                tools:text="compose · active" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llStackGit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            style="@style/AndroTainer.FactLabel"
+                            android:text="@string/stack_fact_repo" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/tvStackFactRepo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/jetbrains_mono"
+                            android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="github.com/me/homelab · main" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                style="@style/AndroTainer.FactLabel"
+                                android:text="@string/stack_fact_updated" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:id="@+id/tvStackFactUpdated"
+                                style="@style/AndroTainer.FactValue"
+                                tools:text="3d ago" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                style="@style/AndroTainer.FactLabel"
+                                android:text="@string/stack_fact_env" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:id="@+id/tvStackFactEnv"
+                                style="@style/AndroTainer.FactValue"
+                                tools:text="12 variables" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AndroTainer.FactLabel"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/stack_fact_networks" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tvStackFactNetworks"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="immich_default" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/AndroTainer.FactLabel"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/stack_fact_ports" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tvStackFactPorts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/jetbrains_mono"
+                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text=":2283  ·  :5432" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tvStackUnmanaged"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/stack_unmanaged_body"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStackRedeploy"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_5"
+                        android:text="@string/stack_redeploy"
+                        android:textAllCaps="false"
+                        app:icon="@drawable/ic_redeploy"
+                        app:iconGravity="textStart" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/piStackRedeploy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginBottom="@dimen/space_1"
+                android:text="@string/stack_containers_header"
+                android:textAllCaps="true"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvStackContainers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                tools:itemCount="3"
+                tools:listitem="@layout/docker_card_item" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -9,7 +9,7 @@
         android:id="@+id/tv_dialog_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/disText2"
+        android:textColor="@color/md_theme_onSurface"
         android:textAllCaps="true"
         android:gravity="center"
         android:textSize="14sp"
@@ -28,7 +28,7 @@
         android:gravity="center"
         android:paddingTop="20dp"
         android:text="@string/dialogWarning"
-        android:textColor="@color/disText1"
+        android:textColor="@color/md_theme_onSurfaceVariant"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_dialog_header" />
@@ -41,11 +41,11 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="25dp"
         android:layout_marginEnd="35dp"
-        android:backgroundTint="@color/dis4"
+        android:backgroundTint="@color/md_theme_surfaceContainerHigh"
         android:gravity="end|center_vertical"
         android:letterSpacing="0.08"
         android:text="@string/continue_text"
-        android:textColor="@color/blue_main"
+        android:textColor="@color/md_theme_primary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_diag_explanation" />
 
@@ -56,10 +56,10 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="30dp"
         android:layout_marginTop="25dp"
-        android:backgroundTint="@color/dis4"
+        android:backgroundTint="@color/md_theme_surfaceContainerHigh"
         android:letterSpacing="0.08"
         android:text="@android:string/cancel"
-        android:textColor="@color/blue_main"
+        android:textColor="@color/md_theme_primary"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_diag_explanation" />
 

@@ -12,14 +12,22 @@ import com.dokeraj.androtainer.MainActiviy
 import com.dokeraj.androtainer.R
 
 object NotificationHelper {
+    /** CPU/memory limits: informational, can wait. */
     const val CHANNEL_ID = "threshold_alerts"
+
+    /** A container died or went unhealthy: this is the one worth interrupting for. */
+    const val CHANNEL_STATE = "container_state"
 
     fun canNotify(context: Context): Boolean =
         Build.VERSION.SDK_INT < 33 ||
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
 
-    fun notify(context: Context, alert: ThresholdEvaluator.Alert) {
+    fun notify(
+        context: Context,
+        alert: ThresholdEvaluator.Alert,
+        channelId: String = CHANNEL_ID,
+    ) {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -31,7 +39,7 @@ object NotificationHelper {
             Intent(context, MainActiviy::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_warning)
             .setContentTitle(alert.title)
             .setContentText(alert.message)

@@ -6,9 +6,11 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.dokeraj.androtainer.R
 import com.dokeraj.androtainer.globalvars.MonitorStore
+import com.dokeraj.androtainer.globalvars.StatsHistoryStore
 import com.dokeraj.androtainer.interfaces.KontainerRetrofit
 import com.dokeraj.androtainer.models.ContainerStateType
 import com.dokeraj.androtainer.models.HealthState
+import com.dokeraj.androtainer.models.StateAlertMode
 import com.dokeraj.androtainer.models.Kontainer
 import com.dokeraj.androtainer.models.retrofit.NetworkMapper
 import com.dokeraj.androtainer.models.retrofit.StatsNetworkMapper
@@ -32,7 +34,12 @@ class StatsMonitorWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val thresholds = MonitorStore.readThresholds(applicationContext)
-        if (thresholds.isEmpty()) return Result.success()
+        val settings = MonitorStore.readAppSettings(applicationContext)
+        val stateAlertsOn = settings?.stateAlertsEnabled ?: true
+
+        // Used to bail whenever no thresholds existed, which would have made
+        // state alerts unreachable for anyone who never set a CPU/memory limit.
+        if (thresholds.isEmpty() && !stateAlertsOn) return Result.success()
 
         val credential = MonitorStore.readCurrentCredential(applicationContext)
             ?: return Result.success()
@@ -63,20 +70,50 @@ class StatsMonitorWorker @AssistedInject constructor(
             else
                 kontainerRetrofit.listDockerContainersApiKey(credential.jwt, listUrl, 1)
 
-            // networkMapper normalization keeps names aligned with what the UI shows
             val containers: List<Kontainer> = networkMapper.mapFromEntityList(response)
-            val thresholdByName = thresholds.associateBy { it.containerName }
+            // Keyed case-insensitively: thresholds saved before container names
+            // stopped being title-cased are stored under the old casing, and a
+            // case-sensitive lookup would silently orphan every one of them.
+            val thresholdByName = thresholds.associateBy { it.containerName.lowercase() }
+
+            val modeByName = thresholds.associate {
+                it.containerName.lowercase() to (it.stateAlertMode ?: StateAlertMode.DEFAULT)
+            }
 
             for (container in containers) {
-                // watchdog parity: transition-based unhealthy alert (all containers)
-                ThresholdEvaluator.evaluateHealthTransition(
-                    container.name,
-                    container.health == HealthState.UNHEALTHY,
-                    container.status,
-                    state,
-                    now)?.let { NotificationHelper.notify(applicationContext, it) }
+                val mode = modeByName[container.name.lowercase()] ?: StateAlertMode.DEFAULT
+                val stateAlertsForThis = when (mode) {
+                    StateAlertMode.ALWAYS -> true
+                    StateAlertMode.NEVER -> false
+                    StateAlertMode.DEFAULT -> stateAlertsOn
+                }
 
-                val threshold = thresholdByName[container.name] ?: continue
+                if (stateAlertsForThis && (settings?.notifyOnUnhealthy != false)) {
+                    ThresholdEvaluator.evaluateHealthTransition(
+                        container.name,
+                        container.health == HealthState.UNHEALTHY,
+                        container.status,
+                        state,
+                        now)?.let {
+                        NotificationHelper.notify(applicationContext, it,
+                            NotificationHelper.CHANNEL_STATE)
+                    }
+                }
+
+                if (stateAlertsForThis && (settings?.notifyOnUnexpectedExit != false)) {
+                    ThresholdEvaluator.evaluateStateTransition(
+                        container.name,
+                        container.state.name,
+                        container.status,
+                        state,
+                        now,
+                        notifyOnCleanExit = settings?.notifyOnCleanExit ?: false)?.let {
+                        NotificationHelper.notify(applicationContext, it,
+                            NotificationHelper.CHANNEL_STATE)
+                    }
+                }
+
+                val threshold = thresholdByName[container.name.lowercase()] ?: continue
                 if (container.state != ContainerStateType.RUNNING) continue
 
                 val statsUrl = applicationContext.getString(R.string.getContainerStats)

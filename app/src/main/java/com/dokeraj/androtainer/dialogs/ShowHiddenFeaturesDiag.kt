@@ -1,36 +1,29 @@
 package com.dokeraj.androtainer.dialogs
 
+import android.app.Dialog
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import com.dokeraj.androtainer.R
-import com.dokeraj.androtainer.databinding.FragmentHiddenFeaturesDialogBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.noties.markwon.Markwon
 
-class ShowHiddenFeaturesDiag() : DialogFragment() {
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        val binding = FragmentHiddenFeaturesDialogBinding.inflate(
-            inflater,
-            container,
-            false
-        )
+/**
+ * Tips sheet for the gestures that are not otherwise discoverable.
+ *
+ * Was a hand-built dialog layout titled "Hidden Functionalities", which read as
+ * an easter egg rather than help. MaterialAlertDialogBuilder gives the M3 shape,
+ * scrim and elevation for free instead of reproducing them by hand.
+ */
+class ShowHiddenFeaturesDiag : DialogFragment() {
 
-        val markwon = Markwon.builder(requireContext()).build()
-        markwon.setMarkdown(
-            binding.tvDiagExplanation,
-            getString(R.string.hiddenExplanations)
-        )
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val body = Markwon.builder(requireContext()).build()
+            .toMarkdown(getString(R.string.hiddenExplanations))
 
-        binding.clCancel.setOnClickListener {
-            dismiss()
-        }
-
-        return binding.root
+        return MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.tips_title)
+            .setMessage(body)
+            .setPositiveButton(R.string.got_it) { d, _ -> d.dismiss() }
+            .create()
     }
 }

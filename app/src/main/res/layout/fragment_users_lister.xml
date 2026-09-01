@@ -7,29 +7,29 @@
     tools:context=".ManageUsersListerFragment"
     android:fitsSystemWindows="true">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/tbUsersLister"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/blue_main"
-        android:elevation="20dp">
+        android:background="?attr/colorSurface"
+        android:elevation="0dp"
+        android:minHeight="?attr/actionBarSize">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/manage_users"
-            android:textColor="@color/dis4"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-    </androidx.appcompat.widget.Toolbar>
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="?attr/colorOnSurface" />
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <TextView
         android:id="@+id/tvUsersListerNote"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         tools:text="Insert text here"
-        android:textColor="@color/dis7"
+        android:textColor="@color/md_theme_outline"
         android:textSize="13sp"
         android:paddingTop="20dp"
         android:paddingHorizontal="10dp"

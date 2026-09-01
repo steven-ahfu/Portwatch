@@ -1,34 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  GENERATED FILE - do not hand-edit.
+  Regenerate with:  python .agents/tools/gen_android_palette.py
+
+  Material 3 color roles derived from Rose Pine Dawn / Rose Pine
+  via ~/.agents/themes/gen_color_theme_kit.py, so this app stays in sync with
+  the shared theme kit. AndroTainer is dark-only, so only dark schemes exist.
+-->
 <resources>
-    <color name="teal_200">#56B6C2</color>
-    <color name="teal_700">#3F8F99</color>
-    <color name="black">#21252B</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="blue_main">#61AFEF</color>
-    <color name="dis1">#21252B</color>
-    <color name="dis2">#21252B</color>
-    <color name="dis3">#282C34</color>
-    <color name="dis4">#2F343F</color>
-    <color name="dis5">#3B4048</color>
-    <color name="dis6">#8F939D</color>
-    <color name="dis7">#5C6370</color>
-    <color name="disText1">#9197A3</color>
-    <color name="disText2">#ABB2BF</color>
-    <color name="disText3">#E5C07B</color>
-    <color name="loggingText">#ABB2BF</color>
-    <color name="chipBlue">#2B4054</color>
-    <color name="red">#E06C75</color>
-    <color name="orange_warning">#D19A66</color>
-    <color name="disGreen">#294436</color>
-    <color name="disRed">#4A2D32</color>
-    <color name="disRedDisabled">#6A3C43</color>
-    <color name="btn_disabled">#5C6370</color>
-    <color name="disYellow">#4B422D</color>
-    <color name="loginText">#ABB2BF</color>
-    <color name="loginDisabledText">#8F939D</color>
-    <color name="launcher_icon_background">#282C34</color>
-    <color name="status_running">#98C379</color>
-    <color name="status_unhealthy">#E5C07B</color>
-    <color name="status_exited">#E06C75</color>
-    <color name="status_created">#56B6C2</color>
+    <!-- ===== M3 roles: standard contrast ===== -->
+    <color name="md_theme_primary">#C4A7E7</color>
+    <color name="md_theme_onPrimary">#191724</color>
+    <color name="md_theme_primaryContainer">#615376</color>
+    <color name="md_theme_onPrimaryContainer">#E0DEF4</color>
+    <color name="md_theme_secondary">#9CCFD8</color>
+    <color name="md_theme_onSecondary">#000000</color>
+    <color name="md_theme_secondaryContainer">#506470</color>
+    <color name="md_theme_onSecondaryContainer">#E0DEF4</color>
+    <color name="md_theme_tertiary">#31748F</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#233E51</color>
+    <color name="md_theme_onTertiaryContainer">#E0DEF4</color>
+    <color name="md_theme_error">#EB6F92</color>
+    <color name="md_theme_onError">#191724</color>
+    <color name="md_theme_errorContainer">#713C52</color>
+    <color name="md_theme_onErrorContainer">#E0DEF4</color>
+    <color name="md_theme_background">#191724</color>
+    <color name="md_theme_onBackground">#E0DEF4</color>
+    <color name="md_theme_surface">#1F1D2E</color>
+    <color name="md_theme_onSurface">#E0DEF4</color>
+    <color name="md_theme_surfaceVariant">#26233A</color>
+    <color name="md_theme_onSurfaceVariant">#C0BCD8</color>
+    <color name="md_theme_outline">#524F67</color>
+    <color name="md_theme_outlineVariant">#393652</color>
+    <color name="md_theme_scrim">#000000</color>
+    <color name="md_theme_inverseSurface">#E0DEF4</color>
+    <color name="md_theme_inverseOnSurface">#191724</color>
+    <color name="md_theme_inversePrimary">#6D5D81</color>
+    <color name="md_theme_surfaceDim">#13111B</color>
+    <color name="md_theme_surfaceBright">#322F47</color>
+    <color name="md_theme_surfaceContainerLowest">#13111B</color>
+    <color name="md_theme_surfaceContainerLow">#1C1A28</color>
+    <color name="md_theme_surfaceContainer">#1F1D2E</color>
+    <color name="md_theme_surfaceContainerHigh">#242136</color>
+    <color name="md_theme_surfaceContainerHighest">#2E2B44</color>
+    <color name="md_theme_surfaceTint">#C4A7E7</color>
+    <color name="md_theme_shadow">#000000</color>
+
+    <!-- ===== M3 roles: medium contrast ===== -->
+    <color name="md_theme_medium_primary">#C4A7E7</color>
+    <color name="md_theme_medium_onPrimary">#191724</color>
+    <color name="md_theme_medium_primaryContainer">#948AA2</color>
+    <color name="md_theme_medium_onPrimaryContainer">#000000</color>
+    <color name="md_theme_medium_secondary">#9CCFD8</color>
+    <color name="md_theme_medium_onSecondary">#000000</color>
+    <color name="md_theme_medium_secondaryContainer">#88969E</color>
+    <color name="md_theme_medium_onSecondaryContainer">#000000</color>
+    <color name="md_theme_medium_tertiary">#5A90A5</color>
+    <color name="md_theme_medium_onTertiary">#000000</color>
+    <color name="md_theme_medium_tertiaryContainer">#748591</color>
+    <color name="md_theme_medium_onTertiaryContainer">#000000</color>
+    <color name="md_theme_medium_error">#EB6F92</color>
+    <color name="md_theme_medium_onError">#191724</color>
+    <color name="md_theme_medium_errorContainer">#9E7A89</color>
+    <color name="md_theme_medium_onErrorContainer">#000000</color>
+    <color name="md_theme_medium_background">#191724</color>
+    <color name="md_theme_medium_onBackground">#E0DEF4</color>
+    <color name="md_theme_medium_surface">#1F1D2E</color>
+    <color name="md_theme_medium_onSurface">#E0DEF4</color>
+    <color name="md_theme_medium_surfaceVariant">#26233A</color>
+    <color name="md_theme_medium_onSurfaceVariant">#C0BCD8</color>
+    <color name="md_theme_medium_outline">#868494</color>
+    <color name="md_theme_medium_outlineVariant">#69677C</color>
+    <color name="md_theme_medium_scrim">#000000</color>
+    <color name="md_theme_medium_inverseSurface">#E0DEF4</color>
+    <color name="md_theme_medium_inverseOnSurface">#191724</color>
+    <color name="md_theme_medium_inversePrimary">#655678</color>
+    <color name="md_theme_medium_surfaceDim">#26242D</color>
+    <color name="md_theme_medium_surfaceBright">#3E3B52</color>
+    <color name="md_theme_medium_surfaceContainerLowest">#13111B</color>
+    <color name="md_theme_medium_surfaceContainerLow">#1C1A28</color>
+    <color name="md_theme_medium_surfaceContainer">#1F1D2E</color>
+    <color name="md_theme_medium_surfaceContainerHigh">#242136</color>
+    <color name="md_theme_medium_surfaceContainerHighest">#2E2B44</color>
+    <color name="md_theme_medium_surfaceTint">#C4A7E7</color>
+    <color name="md_theme_medium_shadow">#000000</color>
+
+    <!-- ===== M3 roles: high contrast ===== -->
+    <color name="md_theme_high_primary">#C4A7E7</color>
+    <color name="md_theme_high_onPrimary">#191724</color>
+    <color name="md_theme_high_primaryContainer">#9A92A8</color>
+    <color name="md_theme_high_onPrimaryContainer">#000000</color>
+    <color name="md_theme_high_secondary">#9CCFD8</color>
+    <color name="md_theme_high_onSecondary">#000000</color>
+    <color name="md_theme_high_secondaryContainer">#8A979F</color>
+    <color name="md_theme_high_onSecondaryContainer">#000000</color>
+    <color name="md_theme_high_tertiary">#80AABA</color>
+    <color name="md_theme_high_onTertiary">#000000</color>
+    <color name="md_theme_high_tertiaryContainer">#475B6A</color>
+    <color name="md_theme_high_onTertiaryContainer">#FFFFFF</color>
+    <color name="md_theme_high_error">#EE82A0</color>
+    <color name="md_theme_high_onError">#191724</color>
+    <color name="md_theme_high_errorContainer">#734E5D</color>
+    <color name="md_theme_high_onErrorContainer">#FFFFFF</color>
+    <color name="md_theme_high_background">#191724</color>
+    <color name="md_theme_high_onBackground">#E0DEF4</color>
+    <color name="md_theme_high_surface">#1F1D2E</color>
+    <color name="md_theme_high_onSurface">#E0DEF4</color>
+    <color name="md_theme_high_surfaceVariant">#26233A</color>
+    <color name="md_theme_high_onSurfaceVariant">#C0BCD8</color>
+    <color name="md_theme_high_outline">#A9A8B3</color>
+    <color name="md_theme_high_outlineVariant">#858495</color>
+    <color name="md_theme_high_scrim">#000000</color>
+    <color name="md_theme_high_inverseSurface">#E0DEF4</color>
+    <color name="md_theme_high_inverseOnSurface">#191724</color>
+    <color name="md_theme_high_inversePrimary">#4E425C</color>
+    <color name="md_theme_high_surfaceDim">#110F18</color>
+    <color name="md_theme_high_surfaceBright">#535064</color>
+    <color name="md_theme_high_surfaceContainerLowest">#13111B</color>
+    <color name="md_theme_high_surfaceContainerLow">#1C1A28</color>
+    <color name="md_theme_high_surfaceContainer">#1F1D2E</color>
+    <color name="md_theme_high_surfaceContainerHigh">#242136</color>
+    <color name="md_theme_high_surfaceContainerHighest">#2E2B44</color>
+    <color name="md_theme_high_surfaceTint">#C4A7E7</color>
+    <color name="md_theme_high_shadow">#000000</color>
+
+    <!-- ===== Container state (semantic, harmonized at runtime) ===== -->
+    <color name="status_created">#9CCFD8</color>
+    <color name="status_created_container">#174E55</color>
+    <color name="status_exited">#EB6F92</color>
+    <color name="status_exited_container">#841E42</color>
+    <color name="status_on_created_container">#B8EBF5</color>
+    <color name="status_on_exited_container">#FFD9E0</color>
+    <color name="status_on_paused_container">#E4DFFF</color>
+    <color name="status_on_running_container">#C9ECC0</color>
+    <color name="status_on_unhealthy_container">#FFDDB3</color>
+    <color name="status_paused">#908CAA</color>
+    <color name="status_paused_container">#47445E</color>
+    <color name="status_running">#AED0A6</color>
+    <color name="status_running_container">#314E2E</color>
+    <color name="status_unhealthy">#F6C177</color>
+    <color name="status_unhealthy_container">#624000</color>
+
+    <!-- ===== Log viewer severity ===== -->
+    <color name="log">#C0BCD8</color>
+    <color name="log_warn">#F6C177</color>
+    <color name="log_error">#EB6F92</color>
+    <color name="log_timestamp">#908CAA</color>
 </resources>

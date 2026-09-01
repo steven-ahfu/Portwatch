@@ -6,11 +6,10 @@
     android:layout_width="match_parent"
     android:layout_height="148dp"
     android:layout_margin="12dp"
-    app:cardBackgroundColor="@color/chipBlue"
-    app:cardCornerRadius="28dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/blue_main"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -32,9 +31,8 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:text="@string/app_name"
-            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-            android:textColor="@color/blue_main"
-            android:textStyle="bold"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/imageView"
             app:layout_constraintTop_toTopOf="@+id/imageView" />
@@ -48,10 +46,10 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/placeholder_username"
-            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-            android:textColor="@color/disText2"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurface"
             app:drawableEndCompat="@drawable/ic_person_login"
-            app:drawableTint="@color/disText2"
+            app:drawableTint="@color/md_theme_onSurface"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/imageView"
             app:layout_constraintTop_toBottomOf="@+id/tvAppName" />
@@ -64,8 +62,8 @@
             android:ellipsize="middle"
             android:maxLines="1"
             android:text="@string/placeholder_url"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            android:textColor="@color/disText1"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/md_theme_onSurfaceVariant"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/imageView"

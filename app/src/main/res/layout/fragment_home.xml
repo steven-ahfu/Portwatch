@@ -12,7 +12,7 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/dis2"
+        android:background="@color/md_theme_background"
         android:fillViewport="true">
 
         <LinearLayout
@@ -29,10 +29,10 @@
                 style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="168dp"
                 android:layout_height="168dp"
-                app:cardBackgroundColor="@color/dis3"
-                app:cardCornerRadius="48dp"
+                app:cardBackgroundColor="@color/md_theme_surfaceContainer"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/dis7"
+                app:strokeColor="@color/md_theme_outline"
                 app:strokeWidth="1dp">
 
                 <ImageView
@@ -50,7 +50,7 @@
                 android:layout_marginTop="20dp"
                 android:text="@string/app_name"
                 android:textAppearance="@style/TextAppearance.Material3.DisplaySmall"
-                android:textColor="@color/disText2"
+                android:textColor="@color/md_theme_onSurface"
                 android:textStyle="bold" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -60,20 +60,20 @@
                 android:layout_marginBottom="24dp"
                 android:text="@string/login_subtitle"
                 android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-                android:textColor="@color/disText1" />
+                android:textColor="@color/md_theme_onSurfaceVariant" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Material3.TextInputLayout.FilledBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/mydomain_hint"
-                app:boxBackgroundColor="@color/dis3"
+                app:boxBackgroundColor="@color/md_theme_surfaceContainer"
                 app:boxCornerRadiusBottomEnd="24dp"
                 app:boxCornerRadiusBottomStart="24dp"
                 app:boxCornerRadiusTopEnd="24dp"
                 app:boxCornerRadiusTopStart="24dp"
                 app:startIconDrawable="@drawable/ic_web_link"
-                app:startIconTint="@color/blue_main">
+                app:startIconTint="@color/md_theme_primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etUrl"
@@ -99,14 +99,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/api_key_hint"
-                    app:boxBackgroundColor="@color/dis3"
+                    app:boxBackgroundColor="@color/md_theme_surfaceContainer"
                     app:boxCornerRadiusBottomEnd="24dp"
                     app:boxCornerRadiusBottomStart="24dp"
                     app:boxCornerRadiusTopEnd="24dp"
                     app:boxCornerRadiusTopStart="24dp"
                     app:endIconMode="password_toggle"
                     app:startIconDrawable="@drawable/ic_padlock"
-                    app:startIconTint="@color/blue_main">
+                    app:startIconTint="@color/md_theme_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etApiKey"
@@ -131,13 +131,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/username_hint"
-                    app:boxBackgroundColor="@color/dis3"
+                    app:boxBackgroundColor="@color/md_theme_surfaceContainer"
                     app:boxCornerRadiusBottomEnd="24dp"
                     app:boxCornerRadiusBottomStart="24dp"
                     app:boxCornerRadiusTopEnd="24dp"
                     app:boxCornerRadiusTopStart="24dp"
                     app:startIconDrawable="@drawable/ic_person_login"
-                    app:startIconTint="@color/blue_main">
+                    app:startIconTint="@color/md_theme_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etUser"
@@ -154,14 +154,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:hint="@string/password_hint"
-                    app:boxBackgroundColor="@color/dis3"
+                    app:boxBackgroundColor="@color/md_theme_surfaceContainer"
                     app:boxCornerRadiusBottomEnd="24dp"
                     app:boxCornerRadiusBottomStart="24dp"
                     app:boxCornerRadiusTopEnd="24dp"
                     app:boxCornerRadiusTopStart="24dp"
                     app:endIconMode="password_toggle"
                     app:startIconDrawable="@drawable/ic_padlock"
-                    app:startIconTint="@color/blue_main">
+                    app:startIconTint="@color/md_theme_primary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPass"
@@ -180,7 +180,7 @@
                 android:layout_gravity="end"
                 android:layout_marginTop="18dp"
                 android:text="@string/use_api_key"
-                android:textColor="@color/disText2" />
+                android:textColor="@color/md_theme_onSurface" />
 
             <include
                 android:id="@+id/lgnBtn"
@@ -198,7 +198,7 @@
         android:layout_width="300dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="@color/dis3"
+        android:background="@color/md_theme_surfaceContainer"
         android:clickable="true"
         android:orientation="vertical">
 
@@ -217,7 +217,7 @@
             android:paddingTop="20dp"
             android:text="@string/no_saved_credentials"
             android:textAllCaps="true"
-            android:textColor="@color/dis5"
+            android:textColor="@color/md_theme_surfaceContainerHighest"
             android:textSize="20sp"
 
             app:layout_constraintBottom_toTopOf="@id/rv_login_users"

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="SparklineView">
+        <!-- Line + gradient color. Defaults to colorPrimary. -->
+        <attr name="sparkLineColor" format="color" />
+        <!-- Fixed upper bound; omit to scale to the data. CPU passes 100. -->
+        <attr name="sparkMax" format="float" />
+    </declare-styleable>
+</resources>

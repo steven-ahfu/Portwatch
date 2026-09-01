@@ -4,7 +4,7 @@
     <gradient
         android:startColor="#4E525A"
         android:centerColor="#2A3c58"
-        android:endColor="@color/dis4"
+        android:endColor="@color/md_theme_surfaceContainerHigh"
         android:angle="45"/>
     <corners
         android:radius="0dp"/>

@@ -18,6 +18,14 @@
      -->
     <string name="authenticate" translatable="false">{baseUrl}/api/auth</string>
     <string name="getEnpointId" translatable="false">{baseUrl}/api/endpoints</string>
+    <string name="getCurrentUser" translatable="false">{baseUrl}/api/users/me</string>
+    <string name="getStacks" translatable="false">{baseUrl}/api/stacks</string>
+    <string name="getStack" translatable="false">{baseUrl}/api/stacks/{stackId}</string>
+    <string name="getStackFile" translatable="false">{baseUrl}/api/stacks/{stackId}/file</string>
+    <string name="startStack" translatable="false">{baseUrl}/api/stacks/{stackId}/start</string>
+    <string name="stopStack" translatable="false">{baseUrl}/api/stacks/{stackId}/stop</string>
+    <string name="redeployGitStack" translatable="false">{baseUrl}/api/stacks/{stackId}/git/redeploy</string>
+    <string name="updateStack" translatable="false">{baseUrl}/api/stacks/{stackId}</string>
     <string name="getDockerContainers" translatable="false">{baseUrl}/api/endpoints/{endpointId}/docker/containers/json</string>
     <string name="StartStopContainer" translatable="false">{baseUrl}/api/endpoints/{endpointId}/docker/containers/{containerId}/{actionType}</string>
     <string name="RestartContainer" translatable="false">{baseUrl}/api/endpoints/{endpointId}/docker/containers/{containerId}/restart</string>
@@ -74,7 +82,9 @@
     <string name="manage_users">Manage Users</string>
     <string name="endpoints">Endpoints</string>
     <string name="about">About</string>
-    <string name="hidden_functionalities">Hidden Functionalities</string>
+    <string name="hidden_functionalities">Tips &amp; shortcuts</string>
+    <string name="tips_title" translatable="false">Tips &amp; shortcuts</string>
+    <string name="got_it" translatable="false">Got it</string>
     <string name="search_hint">Search container name</string>
     <string name="api_key_hint">Api Key</string>
     <string name="login_subtitle" translatable="false">Connect to your Portainer server</string>
@@ -110,4 +120,138 @@
     </plurals>
     <string name="mydomain_hint" translatable="false">https://mydomain.com/portainer</string>
 
+    <!-- container list filters -->
+    <string name="alert_configured" translatable="false">Alert configured</string>
+    <string name="filter_state" translatable="false">State</string>
+    <string name="filter_stack" translatable="false">Stack</string>
+    <string name="filter_alerts" translatable="false">Alerts</string>
+    <string name="filter_no_stack" translatable="false">(no stack)</string>
+    <string name="filter_clear" translatable="false">Clear</string>
+    <string name="filter_state_count" translatable="false">State · %1$d</string>
+    <string name="filter_stack_count" translatable="false">Stack · %1$d</string>
+    <string name="filter_ports_published" translatable="false">Has published ports</string>
+
+    <!-- destructive confirmation -->
+    <string name="delete_container_title" translatable="false">Delete %1$s?</string>
+    <string name="delete_container_body" translatable="false">This removes the container and its
+        volumes. Anything stored only in those volumes is lost. This cannot be
+        undone.</string>
+    <string name="delete_container_confirm" translatable="false">Delete</string>
+    <string name="delete_container_running" translatable="false">It is still running and will be
+        stopped first.</string>
+    <string name="cancel" translatable="false">Cancel</string>
+
+    <!-- alerts -->
+    <string name="alerts_title" translatable="false">Alerts for %1$s</string>
+    <string name="alerts_subtitle" translatable="false">Notify me when this container goes over a
+        limit.</string>
+    <string name="alerts_cpu_label" translatable="false">CPU limit</string>
+    <string name="alerts_mem_label" translatable="false">Memory limit</string>
+    <string name="alerts_interval_label" translatable="false">Check every</string>
+    <string name="alerts_cpu_helper" translatable="false">Now %1$.1f%%. Suggested %2$d%%.</string>
+    <string name="alerts_mem_helper" translatable="false">Now %1$.0f MiB. Suggested %2$d MiB.</string>
+    <string name="alerts_cpu_helper_nostats" translatable="false">Suggested %1$d%%. Blank = no alert.</string>
+    <string name="alerts_mem_helper_nostats" translatable="false">Blank = no alert.</string>
+    <string name="alerts_none_set" translatable="false">No alerts configured</string>
+    <string name="alerts_none_body" translatable="false">Open a container and tap Alerts to get
+        notified when it goes over a CPU or memory limit.</string>
+    <string name="alerts_overview_title" translatable="false">Alerts</string>
+    <string name="alerts_cpu_summary" translatable="false">CPU %1$.0f%%</string>
+    <string name="alerts_mem_summary" translatable="false">Memory %1$.0f MiB</string>
+    <string name="alerts_edit" translatable="false">Edit</string>
+    <string name="alerts_remove" translatable="false">Remove</string>
+
+    <!-- details facts -->
+    <string name="stat_cpu" translatable="false">CPU</string>
+    <string name="stat_memory" translatable="false">Memory</string>
+    <string name="stats_span" translatable="false">last %1$d min</string>
+    <string name="stats_span_short" translatable="false">collecting…</string>
+    <string name="fact_state" translatable="false">State</string>
+    <string name="fact_health" translatable="false">Health</string>
+    <string name="fact_uptime" translatable="false">Uptime</string>
+    <string name="fact_restarts" translatable="false">Restarts</string>
+    <string name="fact_network" translatable="false">Network</string>
+    <string name="fact_stack" translatable="false">Stack</string>
+    <string name="fact_created" translatable="false">Created</string>
+    <string name="fact_id" translatable="false">Container ID</string>
+    <string name="fact_image" translatable="false">Image</string>
+    <string name="fact_ports" translatable="false">Ports</string>
+    <string name="fact_mounts" translatable="false">Mounts</string>
+    <string name="fact_none" translatable="false">—</string>
+    <string name="fact_no_ports" translatable="false">No published ports</string>
+    <string name="fact_no_mounts" translatable="false">No bind mounts</string>
+    <string name="mem_of_limit" translatable="false">of %1$.0f MiB · %2$.1f%%</string>
+    <string name="save" translatable="false">Save</string>
+    <string name="alerts_state_enabled" translatable="false">Notify on state changes</string>
+    <string name="alerts_state_body" translatable="false">Applies to every container, whether or not it
+        has a CPU or memory limit set.</string>
+    <string name="alerts_on_exit" translatable="false">Unexpected exit</string>
+    <string name="alerts_on_unhealthy" translatable="false">Turns unhealthy</string>
+    <string name="alerts_on_clean_exit" translatable="false">Include clean exits (code 0)</string>
+    <string name="alerts_per_container" translatable="false">Per-container limits</string>
+    <!-- stacks -->
+    <string name="stacks_title" translatable="false">Stacks</string>
+    <string name="stacks_empty" translatable="false">No stacks on this environment.</string>
+    <string name="stack_redeploy" translatable="false">Redeploy</string>
+    <string name="stack_pull_redeploy" translatable="false">Pull &amp; redeploy</string>
+    <string name="stack_summary" translatable="false">%1$d of %2$d running</string>
+    <string name="stack_inactive" translatable="false">inactive</string>
+    <string name="stack_git" translatable="false">git</string>
+    <string name="stack_swarm" translatable="false">swarm</string>
+    <string name="stack_unmanaged" translatable="false">unmanaged</string>
+    <string name="stack_no_stack" translatable="false">(no stack)</string>
+    <string name="stack_redeploy_title" translatable="false">Redeploy %1$s?</string>
+    <string name="stack_redeploy_body_git" translatable="false">Pulls the latest commit and recreates the services in this stack. Running containers will restart.</string>
+    <string name="stack_redeploy_body_file" translatable="false">Re-applies the compose file and recreates the services in this stack. Running containers will restart.</string>
+    <string name="stack_redeploy_done" translatable="false">%1$s redeployed</string>
+    <string name="stack_redeploy_failed" translatable="false">Could not redeploy %1$s</string>
+    <string name="nav_containers" translatable="false">Containers</string>
+    <string name="nav_stacks" translatable="false">Stacks</string>
+    <!-- stack badges + detail -->
+    <string name="stack_running" translatable="false">running</string>
+    <string name="stack_partial" translatable="false">partial</string>
+    <string name="stack_stopped" translatable="false">stopped</string>
+    <string name="stack_unhealthy" translatable="false">unhealthy</string>
+    <string name="stack_no_containers" translatable="false">no containers</string>
+    <string name="stack_compose" translatable="false">compose</string>
+    <string name="stack_unhealthy_count" translatable="false">%1$d unhealthy</string>
+    <string name="stack_updated" translatable="false">updated %1$s</string>
+    <string name="stack_containers_header" translatable="false">Containers</string>
+    <string name="stack_details_header" translatable="false">Stack</string>
+    <string name="stack_fact_type" translatable="false">Type</string>
+    <string name="stack_fact_state" translatable="false">State</string>
+    <string name="stack_fact_repo" translatable="false">Repository</string>
+    <string name="stack_fact_branch" translatable="false">Branch</string>
+    <string name="stack_fact_updated" translatable="false">Last deploy</string>
+    <string name="stack_fact_networks" translatable="false">Networks</string>
+    <string name="stack_fact_ports" translatable="false">Published ports</string>
+    <string name="stack_fact_env" translatable="false">Environment</string>
+    <string name="stack_env_count" translatable="false">%1$d variables</string>
+    <string name="stack_active" translatable="false">active</string>
+    <string name="stack_unmanaged_body" translatable="false">This compose project is running on the host but is not managed by Portainer, so it cannot be redeployed from here.</string>
+    <plurals name="stack_images" translatable="false">
+        <item quantity="one">%1$d image</item>
+        <item quantity="other">%1$d images</item>
+    </plurals>
+    <string name="list_empty_filtered" translatable="false">Nothing matches</string>
+    <string name="list_empty_body" translatable="false">%1$s is hiding every container.</string>
+    <string name="filter_clear_all" translatable="false">Clear filters</string>
+    <string name="filter_desc_state" translatable="false">A state filter</string>
+    <string name="filter_desc_stack" translatable="false">a stack filter</string>
+    <string name="filter_desc_alerts" translatable="false">the alerts filter</string>
+    <string name="filter_desc_search" translatable="false">your search</string>
+    <!-- settings -->
+    <string name="settings_title" translatable="false">Settings</string>
+    <string name="settings_appearance" translatable="false">Appearance</string>
+    <string name="settings_data" translatable="false">Data</string>
+    <string name="settings_card_charts" translatable="false">Trend behind cards</string>
+    <string name="settings_card_charts_body" translatable="false">Draws recent CPU usage faintly behind each container and stack card.</string>
+    <string name="settings_dynamic_color" translatable="false">Dynamic colour</string>
+    <string name="settings_dynamic_color_body" translatable="false">Derive the palette from your wallpaper. Off uses the built-in Rose Pine palette.</string>
+    <string name="settings_dynamic_color_unavailable" translatable="false">Needs Android 12 or newer. Using the built-in Rose Pine palette.</string>
+    <string name="settings_clear_history" translatable="false">Clear trend history</string>
+    <plurals name="settings_history_size" translatable="false">
+        <item quantity="one">Trend history: %1$d container</item>
+        <item quantity="other">Trend history: %1$d containers</item>
+    </plurals>
 </resources>

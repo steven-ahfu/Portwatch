@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Spacing and sizing tokens. Layouts reference these instead of literal dp so
+  the app keeps one rhythm; before this file the codebase used ad-hoc values
+  (13dp here, 17dp there) and 8 different elevations.
+
+  Rhythm is a strict 4dp grid. If a layout seems to need a value that is not
+  here, the layout is wrong - do not add an off-grid token.
+-->
+<resources>
+    <!-- 4dp grid -->
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">20dp</dimen>
+    <dimen name="space_6">24dp</dimen>
+    <dimen name="space_8">32dp</dimen>
+    <dimen name="space_10">40dp</dimen>
+    <dimen name="space_12">48dp</dimen>
+
+    <!-- Screen gutters and list rhythm -->
+    <dimen name="screen_margin_horizontal">16dp</dimen>
+    <dimen name="list_item_spacing">8dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="section_spacing">24dp</dimen>
+
+    <!-- Icons: 18dp beside body text, 24dp beside titles and in toolbars -->
+    <dimen name="icon_size_small">18dp</dimen>
+    <dimen name="icon_size">24dp</dimen>
+    <dimen name="status_dot_size">10dp</dimen>
+
+    <!-- Accessibility: never let a touch target fall below this -->
+    <dimen name="min_touch_target">48dp</dimen>
+
+    <!--
+      Elevation. M3 conveys depth with surface tone, not shadow, so almost
+      everything rests at 0. Levels 4/5 are interaction-only and have no token.
+    -->
+    <dimen name="elevation_level0">0dp</dimen>
+    <dimen name="elevation_level1">1dp</dimen>
+    <dimen name="elevation_level2">3dp</dimen>
+    <dimen name="elevation_level3">6dp</dimen>
+
+    <!-- Charts -->
+    <dimen name="sparkline_height">56dp</dimen>
+    <dimen name="sparkline_stroke">2dp</dimen>
+    <!-- Thinner behind card text, where the fill carries the shape. -->
+    <dimen name="sparkline_stroke_background">1dp</dimen>
+    <dimen name="card_chart_height">44dp</dimen>
+</resources>

@@ -7,12 +7,13 @@
     android:fitsSystemWindows="true"
     tools:context=".DockerLogging">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/tbContainerLogging"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/blue_main"
-        android:elevation="20dp"
+        android:background="?attr/colorSurface"
+        android:elevation="0dp"
+        android:minHeight="?attr/actionBarSize"
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
@@ -24,9 +25,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 tools:text="Container Log"
-                android:textColor="@color/dis4"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnSurface" />
 
             <TextView
                 android:id="@+id/tvLoggingEndpointName"
@@ -34,22 +34,19 @@
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
                 tools:text="Endpoint Name"
-                android:textColor="@color/dis4"
-                android:textSize="14sp"
-                android:paddingStart="5dp"
-                android:paddingEnd="5dp"
-                android:textStyle="italic" />
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
 
-    </androidx.appcompat.widget.Toolbar>
+    </com.google.android.material.appbar.MaterialToolbar>
 
 
     <LinearLayout
         android:id="@+id/linearLayoutChips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/dis1"
+        android:background="@color/md_theme_surfaceContainerLowest"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -110,7 +107,7 @@
                 android:padding="20dp"
                 tools:text="Error Message"
                 android:textAlignment="center"
-                android:textColor="@color/disRedDisabled"
+                android:textColor="@color/md_theme_errorContainer"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:visibility="gone"

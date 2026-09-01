@@ -11,17 +11,17 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/dis4"
+        android:background="@color/md_theme_surfaceContainerHigh"
         tools:context=".DockerListerFragment">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbarMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/dis3"
+            android:background="@color/md_theme_surfaceContainer"
             android:elevation="0dp"
             android:minHeight="72dp"
-            app:navigationIconTint="@color/blue_main"
+            app:navigationIconTint="@color/md_theme_primary"
             app:layout_constraintTop_toTopOf="parent">
 
 
@@ -34,7 +34,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/docker_containers_title"
-                    android:textColor="@color/disText2"
+                    android:textColor="@color/md_theme_onSurface"
                     android:textSize="25sp"
                     android:textStyle="bold" />
 
@@ -46,9 +46,8 @@
                     android:paddingStart="5dp"
                     android:paddingEnd="5dp"
                     tools:text="Endpoint Name"
-                    android:textColor="@color/disText2"
-                    android:textSize="14sp"
-                    android:textStyle="italic" />
+                    android:textColor="@color/md_theme_onSurface"
+                    android:textSize="14sp" />
             </LinearLayout>
 
         </com.google.android.material.appbar.MaterialToolbar>
@@ -108,7 +107,7 @@
                                 android:text="@string/running"
                                 android:textAllCaps="true"
                                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="@color/disText1" />
+                                android:textColor="@color/md_theme_onSurfaceVariant" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -133,7 +132,7 @@
                                 android:text="@string/unhealthy"
                                 android:textAllCaps="true"
                                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="@color/disText1" />
+                                android:textColor="@color/md_theme_onSurfaceVariant" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -158,7 +157,7 @@
                                 android:text="@string/filter_exited"
                                 android:textAllCaps="true"
                                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="@color/disText1" />
+                                android:textColor="@color/md_theme_onSurfaceVariant" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -173,7 +172,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
-                                android:textColor="@color/blue_main"
+                                android:textColor="@color/md_theme_primary"
                                 android:textStyle="bold"
                                 tools:text="71" />
 
@@ -183,91 +182,77 @@
                                 android:text="@string/total"
                                 android:textAllCaps="true"
                                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                                android:textColor="@color/disText1" />
+                                android:textColor="@color/md_theme_onSurfaceVariant" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!--
+                  Filter row. The old design had a "72 containers" label plus four
+                  always-visible state chips that simply restated the summary card
+                  above them. These are dropdowns instead: same filtering, one row,
+                  and room for filters that actually narrow 70+ containers - stack
+                  and configured-alerts.
+                -->
                 <LinearLayout
                     android:id="@+id/llFilterSort"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="8dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/tvContainerCount"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                            android:textColor="@color/disText2"
-                            tools:text="71 containers" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnSort"
-                            style="@style/kontainerSortButtonStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:contentDescription="@string/sort_containers"
-                            android:text="@string/sort_by_name"
-                            android:textAllCaps="false"
-                            app:icon="@drawable/ic_sort"
-                            app:iconGravity="textStart" />
-                    </LinearLayout>
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/space_2">
 
                     <HorizontalScrollView
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:scrollbars="none">
 
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/cgStateFilters"
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            app:chipSpacingHorizontal="6dp"
-                            app:singleLine="true"
-                            app:singleSelection="false">
+                            android:orientation="horizontal">
 
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipFilterRunning"
-                                style="@style/kontainerFilterChipStyle"
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFilterState"
+                                style="@style/kontainerFilterButtonStyle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:checkable="true"
-                                android:text="@string/filter_running" />
+                                android:text="@string/filter_state"
+                                app:icon="@drawable/ic_arrow_drop_down" />
 
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipFilterHealthy"
-                                style="@style/kontainerFilterChipStyle"
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFilterStack"
+                                style="@style/kontainerFilterButtonStyle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:checkable="true"
-                                android:text="@string/filter_healthy" />
+                                android:layout_marginStart="@dimen/space_2"
+                                android:text="@string/filter_stack"
+                                app:icon="@drawable/ic_arrow_drop_down" />
 
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipFilterExited"
-                                style="@style/kontainerFilterChipStyle"
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFilterAlerts"
+                                style="@style/kontainerFilterButtonStyle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:checkable="true"
-                                android:text="@string/filter_exited" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipFilterCreated"
-                                style="@style/kontainerFilterChipStyle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:checkable="true"
-                                android:text="@string/filter_created" />
-                        </com.google.android.material.chip.ChipGroup>
+                                android:layout_marginStart="@dimen/space_2"
+                                android:contentDescription="@string/filter_alerts"
+                                android:text="@string/filter_alerts"
+                                app:icon="@drawable/ic_bell"
+                                app:iconGravity="textStart" />
+                        </LinearLayout>
                     </HorizontalScrollView>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSort"
+                        style="@style/kontainerSortButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/sort_containers"
+                        android:text="@string/sort_by_name"
+                        android:textAllCaps="false"
+                        app:icon="@drawable/ic_sort"
+                        app:iconGravity="textStart" />
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -278,19 +263,23 @@
                     android:layout_marginHorizontal="8dp"
                     android:layout_marginTop="4dp"
                     android:hint="@string/search_hint"
-                    app:boxBackgroundColor="@color/dis3"
+                    app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
                     app:boxCornerRadiusBottomEnd="28dp"
                     app:boxCornerRadiusBottomStart="28dp"
                     app:boxCornerRadiusTopEnd="28dp"
                     app:boxCornerRadiusTopStart="28dp"
                     app:endIconMode="clear_text"
+                    app:hintEnabled="false"
                     app:startIconDrawable="@drawable/ic_search"
-                    app:startIconTint="@color/blue_main">
+                    app:startIconTint="?attr/colorOnSurfaceVariant"
+                    app:boxStrokeWidth="0dp"
+                    app:boxStrokeWidthFocused="0dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etSearchTerm"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:hint="@string/search_hint"
                         android:importantForAutofill="no"
                         android:inputType="textNoSuggestions"
                         android:maxLines="1" />
@@ -309,6 +298,46 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/toolbarMenu"
                     tools:listitem="@layout/docker_card_item" />
+
+                <!-- Filters persist across launches, so an empty list has to say
+                     why it is empty and offer the way out. -->
+                <LinearLayout
+                    android:id="@+id/llEmptyFiltered"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/space_8"
+                    android:paddingVertical="@dimen/space_10"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/list_empty_filtered"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tvEmptyFilteredBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="Hidden by 1 state and 1 stack filter." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnClearFilters"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/filter_clear_all"
+                        android:textAllCaps="false" />
+                </LinearLayout>
             </LinearLayout>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -331,142 +360,161 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <LinearLayout
+        <!--
+          Destinations scroll; Logout is pinned to the bottom edge so a
+          destructive, session-ending action never sits under the user's thumb
+          next to the navigation items.
+        -->
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/listerHeder"
-            app:layout_constraintVertical_bias="0.005">
+            android:layout_height="0dp"
+            android:fillViewport="true"
+            android:scrollbars="none"
+            app:layout_constraintBottom_toTopOf="@+id/vLogoutDivider"
+            app:layout_constraintTop_toBottomOf="@+id/listerHeder">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogout"
-                style="@style/kontainerDrawerButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="@color/dis3"
-                android:drawableStart="@drawable/ic_logout_icon"
-                android:drawablePadding="9dp"
-                android:gravity="start|center_vertical"
-                android:text="@string/logout"
-                android:textAllCaps="false"
-                android:textSize="15sp"
-                app:drawableTint="@color/disText2" />
-
-            <View
-                android:layout_width="250dp"
-                android:layout_height="1dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="5dp"
-                android:background="@color/blue_main" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnManageUsers"
-                style="@style/kontainerDrawerButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="3dp"
-                android:backgroundTint="@color/dis3"
-                android:drawableStart="@drawable/ic_users_group"
-                android:drawablePadding="9dp"
-                android:lineHeight="15dp"
-                android:text="@string/manage_users"
-                android:textAlignment="textStart"
-                android:textAllCaps="false"
-                android:textSize="15sp"
-                app:drawableTint="@color/disText2" />
-
-            <View
-                android:layout_width="250dp"
-                android:layout_height="1dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="5dp"
-                android:background="@color/blue_main" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEndpoints"
-                style="@style/kontainerDrawerButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="3dp"
-                android:backgroundTint="@color/dis3"
-                android:drawableStart="@drawable/ic_endpoints"
-                android:drawablePadding="9dp"
-                android:lineHeight="15dp"
-                android:text="@string/endpoints"
-                android:textAlignment="textStart"
-                android:textAllCaps="false"
-                android:textSize="15sp"
-                app:drawableTint="@color/disText2" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvDockerEndpoints"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:visibility="gone"
-                tools:listitem="@layout/docker_endpoints_card_item">
+                android:orientation="vertical"
+                android:paddingTop="@dimen/space_2">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStacks"
+                    style="@style/kontainerDrawerButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/min_touch_target"
+                    android:text="@string/stacks_title"
+                    android:textAlignment="textStart"
+                    android:textAllCaps="false"
+                    app:icon="@drawable/ic_stack"
+                    app:iconGravity="textStart"
+                    app:iconPadding="@dimen/space_3"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
 
-            <View
-                android:layout_width="250dp"
-                android:layout_height="1dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="5dp"
-                android:background="@color/blue_main" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEndpoints"
+                    style="@style/kontainerDrawerButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/min_touch_target"
+                    app:icon="@drawable/ic_endpoints"
+                    app:iconGravity="textStart"
+                    app:iconPadding="@dimen/space_3"
+                    android:text="@string/endpoints"
+                    android:textAlignment="textStart"
+                    android:textAllCaps="false"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAbout"
-                style="@style/kontainerDrawerButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="3dp"
-                android:backgroundTint="@color/dis3"
-                android:drawableStart="@drawable/ic_info"
-                android:drawablePadding="9dp"
-                android:lineHeight="15dp"
-                android:text="@string/about"
-                android:textAlignment="textStart"
-                android:textAllCaps="false"
-                android:textSize="15sp"
-                app:drawableTint="@color/disText2" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvDockerEndpoints"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/space_5"
+                    android:visibility="gone"
+                    tools:listitem="@layout/docker_endpoints_card_item" />
 
-            <TextView
-                android:id="@+id/tvAboutInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="15dp"
-                android:justificationMode="inter_word"
-                android:linksClickable="true"
-                android:paddingStart="19dp"
-                android:paddingEnd="30dp"
-                android:textColor="@color/disText2"
-                android:textSize="12sp"
-                android:visibility="invisible" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageUsers"
+                    style="@style/kontainerDrawerButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/min_touch_target"
+                    app:icon="@drawable/ic_users_group"
+                    app:iconGravity="textStart"
+                    app:iconPadding="@dimen/space_3"
+                    android:text="@string/manage_users"
+                    android:textAlignment="textStart"
+                    android:textAllCaps="false"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnHiddenFeatures"
-                style="@style/kontainerDrawerButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="50dp"
-                android:layout_marginStart="19dp"
-                android:layout_marginTop="10dp"
-                android:backgroundTint="@color/disRedDisabled"
-                android:drawableStart="@drawable/ic_egg"
-                android:drawablePadding="9dp"
-                android:lineHeight="15dp"
-                android:text="@string/hidden_functionalities"
-                android:textAlignment="textStart"
-                android:textAllCaps="false"
-                android:textSize="15sp"
-                android:visibility="invisible" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlertsOverview"
+                    style="@style/kontainerDrawerButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/min_touch_target"
+                    app:icon="@drawable/ic_bell"
+                    app:iconGravity="textStart"
+                    app:iconPadding="@dimen/space_3"
+                    android:text="@string/alerts_overview_title"
+                    android:textAlignment="textStart"
+                    android:textAllCaps="false"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
 
-        </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSettings"
+                    style="@style/kontainerDrawerButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/min_touch_target"
+                    android:text="@string/settings_title"
+                    android:textAlignment="textStart"
+                    android:textAllCaps="false"
+                    app:icon="@drawable/ic_settings"
+                    app:iconGravity="textStart"
+                    app:iconPadding="@dimen/space_3"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAbout"
+                    style="@style/kontainerDrawerButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/min_touch_target"
+                    app:icon="@drawable/ic_info"
+                    app:iconGravity="textStart"
+                    app:iconPadding="@dimen/space_3"
+                    android:text="@string/about"
+                    android:textAlignment="textStart"
+                    android:textAllCaps="false"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/tvAboutInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:linksClickable="true"
+                    android:paddingStart="@dimen/space_5"
+                    android:paddingEnd="@dimen/space_6"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHiddenFeatures"
+                    style="@style/kontainerDrawerButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/min_touch_target"
+                    app:icon="@drawable/ic_info"
+                    app:iconGravity="textStart"
+                    app:iconPadding="@dimen/space_3"
+                    android:text="@string/hidden_functionalities"
+                    android:textAlignment="textStart"
+                    android:textAllCaps="false"
+                    android:visibility="gone"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </ScrollView>
+
+        <View
+            android:id="@+id/vLogoutDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginHorizontal="@dimen/space_4"
+            android:background="?attr/colorOutlineVariant"
+            app:layout_constraintBottom_toTopOf="@+id/btnLogout" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogout"
+            style="@style/kontainerDrawerButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/min_touch_target"
+            android:layout_marginBottom="@dimen/space_4"
+            app:icon="@drawable/ic_logout_icon"
+            app:iconGravity="textStart"
+            app:iconPadding="@dimen/space_3"
+            android:text="@string/logout"
+            android:textAlignment="textStart"
+            android:textAllCaps="false"
+            app:iconTint="?attr/colorOnSurfaceVariant"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -16,6 +16,16 @@ data class Kontainer(
     val mounts: List<Mount>,
     val ports: List<Port>,
     val health: HealthState = HealthState.NONE,
+    /**
+     * Compose project this container belongs to, from the
+     * com.docker.compose.project label. Null for anything started outside
+     * Compose - Portainer itself, one-off `docker run` containers - which must
+     * bucket under "(no stack)" rather than disappearing.
+     *
+     * Stored as the extracted value rather than the whole label map: Kontainer
+     * is Parcelable and travels through Safe Args, so it stays cheap.
+     */
+    val stackName: String? = null,
 ): Parcelable
 
 
@@ -44,7 +54,7 @@ enum class ContainerActionType {
 data class HostConfig(val networkMode: String) : Parcelable
 
 @Parcelize
-class Mount(
+data class Mount(
     val source: String,
     val destination: String,
     val type: String,
@@ -52,14 +62,14 @@ class Mount(
 
 
 @Parcelize
-class Port(
+data class Port(
     var privatePort: String,
     var publicPort: String?,
     var type: String,
 ) : Parcelable
 
 @Parcelize
-class MaintainerInfo(
+data class MaintainerInfo(
     var maintainer: String?,
     var url: String?,
 ) : Parcelable
