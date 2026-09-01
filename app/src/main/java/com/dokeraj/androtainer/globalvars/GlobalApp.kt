@@ -3,6 +3,7 @@ package com.dokeraj.androtainer.globalvars
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.view.ContextThemeWrapper
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.dokeraj.androtainer.R
@@ -80,8 +81,14 @@ class GlobalApp : Application(), Configuration.Provider {
             DynamicColors.applyToActivitiesIfAvailable(this)
         }
 
+        // Application's ContextImpl has no theme resource of its own: <application
+        // android:theme> seeds activities, not this context, so getTheme() falls back
+        // to the system default (Theme.DeviceDefault), which has no colorPrimary and
+        // makes HarmonizedColors throw at launch. Wrap in the app theme so the
+        // attribute resolves. The ResourcesLoader still lands on the application
+        // Resources, so harmonization stays global.
         HarmonizedColors.applyToContextIfAvailable(
-            this,
+            ContextThemeWrapper(this, R.style.Theme_AndroTainer),
             HarmonizedColorsOptions.Builder()
                 .setColorResourceIds(intArrayOf(
                     R.color.status_running,
