@@ -102,17 +102,28 @@ class DockerListerRepo constructor(
         }
     }
 
-    /** fetches one stats sample per RUNNING container, at most [MAX_CONCURRENT_STATS]
-     * in flight (each call costs the daemon ~1-2s); emits per container as results
-     * arrive — failures simply never emit, so UI placeholders stay */
+    /**
+     * Fetches one stats sample per RUNNING container, at most
+     * [MAX_CONCURRENT_STATS] in flight (each call costs the daemon ~1-2s, since
+     * it takes two internal readings), emitting per container as results arrive.
+     *
+     * A container that fails, or whose reading is not trustworthy, simply never
+     * emits. The caller keeps its previous value rather than blanking the card:
+     * a sweep of ~40 containers takes several seconds, and wiping every reading
+     * at the start of one is what made the whole list flash placeholders on
+     * every poll.
+     */
     suspend fun getStatsBatch(
         jwt: String?,
         urlTemplate: String,
         isUsingApiKey: Boolean,
         containers: List<Kontainer>,
     ): Flow<Pair<String, KontainerStats>> = channelFlow {
+        val running = containers.filter { it.state == ContainerStateType.RUNNING }
+        statsNetworkMapper.retainCpuSamples(running.map { it.id }.toSet())
+
         val semaphore = Semaphore(MAX_CONCURRENT_STATS)
-        containers.filter { it.state == ContainerStateType.RUNNING }.forEach { container ->
+        running.forEach { container ->
             launch {
                 semaphore.withPermit {
                     try {
@@ -121,9 +132,10 @@ class DockerListerRepo constructor(
                             kontainerRetrofit.getContainerStats(jwt, url, false)
                         else
                             kontainerRetrofit.getContainerStatsApiKey(jwt, url, false)
-                        send(container.id to statsNetworkMapper.mapStats(dto))
+                        statsNetworkMapper.mapStats(container.id, dto)
+                            ?.let { send(container.id to it) }
                     } catch (e: Exception) {
-                        // no emission — the card keeps its placeholder
+                        // no emission — the card keeps the reading it has
                     }
                 }
             }
@@ -133,6 +145,7 @@ class DockerListerRepo constructor(
     /** stats (running containers only) + inspect for the details page, fetched in parallel */
     suspend fun getContainerDetailExtras(
         jwt: String?,
+        containerId: String,
         statsUrl: String?,
         inspectUrl: String,
         isUsingApiKey: Boolean,
@@ -147,7 +160,7 @@ class DockerListerRepo constructor(
                                 kontainerRetrofit.getContainerStats(jwt, it, false)
                             else
                                 kontainerRetrofit.getContainerStatsApiKey(jwt, it, false)
-                            statsNetworkMapper.mapStats(dto)
+                            statsNetworkMapper.mapStats(containerId, dto)
                         } catch (e: Exception) {
                             null
                         }
@@ -188,6 +201,17 @@ class DockerListerRepo constructor(
     }
 
     companion object {
-        private const val MAX_CONCURRENT_STATS = 6
+        /**
+         * A sweep has to finish well inside the poll interval or the readings
+         * arrive as a slow ripple instead of a refresh. Measured against a real
+         * Portainer instance with 38 running containers: 14s at 6 in flight, 9s
+         * at 10, 6s at 14 — all payloads valid. Twelve keeps a 15s poll
+         * comfortable without leaning on the daemon.
+         *
+         * OkHttp's dispatcher caps concurrent calls per host independently of
+         * this, so [com.dokeraj.androtainer.di.RetrofitModule] has to allow at
+         * least as many or the semaphore is not the real limit.
+         */
+        private const val MAX_CONCURRENT_STATS = 12
     }
 }

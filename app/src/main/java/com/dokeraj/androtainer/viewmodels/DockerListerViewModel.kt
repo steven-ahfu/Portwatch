@@ -14,7 +14,9 @@ import com.dokeraj.androtainer.repositories.DockerListerRepo
 import com.dokeraj.androtainer.util.DataState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,6 +38,26 @@ class DockerListerViewModel @Inject constructor(
     private val _statsState: MutableLiveData<Map<String, KontainerStats>> = MutableLiveData()
     val statsState: LiveData<Map<String, KontainerStats>>
         get() = _statsState
+
+    /**
+     * Fires once a whole stats sweep has landed, carrying the ids that actually
+     * produced a reading in it.
+     *
+     * [statsState] fires per container, so a sweep of 40 containers emits 40
+     * times. Work that costs the same whether one reading changed or all of them
+     * — persisting the history blob, re-sorting a CPU-sorted list — belongs here
+     * instead, once per sweep.
+     *
+     * The ids matter because [statsState] deliberately keeps readings a sweep
+     * did not refresh: those are fine to keep showing, but recording them again
+     * would draw a flat line through a period nothing was actually sampled.
+     */
+    private val _statsSweepDone: MutableLiveData<Set<String>> = MutableLiveData()
+    val statsSweepDone: LiveData<Set<String>>
+        get() = _statsSweepDone
+
+    /** In-flight sweep, cancelled before a new one so two never interleave. */
+    private var statsJob: Job? = null
 
     /** details-page extras (stats + inspect) — also a separate stream */
     private val _detailExtras:
@@ -245,21 +267,44 @@ class DockerListerViewModel @Inject constructor(
                 }
 
                 is MainStateEvent.GetStats -> {
-                    /** reset to placeholders, then post the accumulating map as each
-                     * container's sample arrives */
-                    _statsState.value = emptyMap()
-                    dockerListerRepo.getStatsBatch(mainStateEvent.jwt,
+                    /**
+                     * Readings are kept across sweeps and overwritten in place as
+                     * each one lands. Clearing the map first — which this used to
+                     * do — flashed every card back to its "CPU —  MEM —"
+                     * placeholder for as long as the sweep took, several seconds
+                     * out of every poll.
+                     *
+                     * Only containers that are no longer running are dropped;
+                     * those genuinely have no reading to show.
+                     */
+                    statsJob?.cancel()
+
+                    val runningIds = currentList
+                        .filter { it.state == ContainerStateType.RUNNING }
+                        .map { it.id }
+                        .toSet()
+                    _statsState.value =
+                        (_statsState.value ?: emptyMap()).filterKeys { it in runningIds }
+
+                    val sampled = mutableSetOf<String>()
+                    statsJob = dockerListerRepo.getStatsBatch(mainStateEvent.jwt,
                         mainStateEvent.urlTemplate,
                         mainStateEvent.isUsingApiKey,
                         currentList)
                         .onEach { (containerId, stats) ->
+                            sampled += containerId
                             _statsState.value =
                                 (_statsState.value ?: emptyMap()) + (containerId to stats)
-                        }.launchIn(viewModelScope)
+                        }
+                        .onCompletion { cause ->
+                            if (cause == null) _statsSweepDone.value = sampled.toSet()
+                        }
+                        .launchIn(viewModelScope)
                 }
 
                 is MainStateEvent.GetContainerExtras -> {
                     dockerListerRepo.getContainerDetailExtras(mainStateEvent.jwt,
+                        mainStateEvent.containerId,
                         mainStateEvent.statsUrl,
                         mainStateEvent.inspectUrl,
                         mainStateEvent.isUsingApiKey)
@@ -369,6 +414,7 @@ sealed class MainStateEvent {
     /** stats + inspect for the details page; statsUrl null when not running */
     data class GetContainerExtras(
         val jwt: String?,
+        val containerId: String,
         val statsUrl: String?,
         val inspectUrl: String,
         val isUsingApiKey: Boolean,

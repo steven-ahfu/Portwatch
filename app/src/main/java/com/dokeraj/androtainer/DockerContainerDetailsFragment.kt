@@ -55,6 +55,12 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
 
     /** last sample, so the alerts dialog can show current usage and suggest limits */
     private var latestStats: KontainerStats? = null
+
+    /** last inspect result, held so a failed poll does not blank the facts */
+    private var latestInspect: KontainerInspectInfo? = null
+
+    /** false only until the first poll lands, which is the one worth a spinner */
+    private var hasStatsResult: Boolean = false
     private var _binding: FragmentDockerContainerDetailsBinding? = null
     private val binding get() = _binding!!
     var isDeletingNow: Boolean = false
@@ -279,8 +285,14 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
 
     /** stats (running only) + inspect for this page — flows through detailExtras */
     private companion object {
-        /** Matches StatsHistoryStore.SLOT_SECONDS so one poll fills one slot. */
-        const val STATS_POLL_MS = 30_000L
+        /**
+         * Also the window CPU is averaged over, since each poll measures against
+         * the previous one's counters. Two polls land in one
+         * StatsHistoryStore.SLOT_SECONDS slot and the newer overwrites the
+         * older, so the trend keeps its 30s resolution while the live figure
+         * updates twice as often.
+         */
+        const val STATS_POLL_MS = 15_000L
     }
 
     private fun fetchDetailExtras(
@@ -295,6 +307,7 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
 
         model.setStateEvent(MainStateEvent.GetContainerExtras(
             jwt = globalVars.currentUser!!.jwt!!,
+            containerId = selectedContainer.id,
             statsUrl = if (selectedContainer.state == ContainerStateType.RUNNING)
                 url(R.string.getContainerStats) else null,
             inspectUrl = url(R.string.inspectContainer),
@@ -305,27 +318,61 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         model.detailExtras.observe(viewLifecycleOwner, { ds ->
             when (ds) {
                 is DataState.Loading -> {
-                    binding.liStatsLoading.visibility = View.VISIBLE
+                    // Only until the first result. The screen re-polls every
+                    // STATS_POLL_MS, and putting the spinner back over a panel
+                    // that already has figures made it blink on a loop.
+                    if (!hasStatsResult) binding.liStatsLoading.visibility = View.VISIBLE
                 }
                 is DataState.Success -> {
+                    hasStatsResult = true
                     binding.liStatsLoading.visibility = View.GONE
-                    renderStats(ds.data.first, ds.data.second)
+                    val sample = ds.data.first
+                    renderStats(
+                        sample ?: keptStats(),
+                        ds.data.second ?: latestInspect,
+                        isFreshSample = sample != null)
                 }
                 is DataState.Error -> {
+                    // A poll that failed says nothing about the container; hold
+                    // the last reading rather than resetting the panel to "—".
+                    hasStatsResult = true
                     binding.liStatsLoading.visibility = View.GONE
-                    renderStats(null, null)
+                    renderStats(keptStats(), latestInspect, isFreshSample = false)
                 }
                 else -> {}
             }
         })
     }
 
-    /** Push the latest sample plus the persisted series into the two charts. */
-    private fun renderStats(stats: KontainerStats?, inspect: KontainerInspectInfo?) {
+    /**
+     * The reading to fall back on when a poll comes back empty.
+     *
+     * A running container with no sample this round means the read failed or
+     * could not be trusted, not that it stopped using CPU — so the previous
+     * figures stand. A container that is not running has genuinely nothing to
+     * report, and "—" is the honest answer there.
+     */
+    private fun keptStats(): KontainerStats? =
+        latestStats.takeIf { currentState == ContainerStateType.RUNNING }
+
+    /**
+     * Push the latest sample plus the persisted series into the two charts.
+     *
+     * [isFreshSample] is false when [stats] is a reading carried over from an
+     * earlier poll. It stays on screen, but is not written to the history again:
+     * a period that was never sampled should read as a gap in the trend, not as
+     * a flat line at the last known value.
+     */
+    private fun renderStats(
+        stats: KontainerStats?,
+        inspect: KontainerInspectInfo?,
+        isFreshSample: Boolean = true,
+    ) {
         binding.tvFactRestarts.text =
             inspect?.restartCount?.toString() ?: getString(R.string.fact_none)
 
         latestStats = stats
+        latestInspect = inspect
 
         if (stats != null) {
             binding.tvCpuValue.text = String.format(getDefault(), "%.1f%%", stats.cpuPct)
@@ -334,8 +381,10 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 getString(R.string.mem_of_limit, stats.memLimitMib, stats.memPct)
 
             // Persist so the trend survives leaving the screen and app restarts.
-            StatsHistoryStore.record(requireContext(),
-                mapOf(args.dContainer.id to (stats.cpuPct to stats.memUsedMib)))
+            if (isFreshSample) {
+                StatsHistoryStore.record(requireContext(),
+                    mapOf(args.dContainer.id to (stats.cpuPct to stats.memUsedMib)))
+            }
         } else {
             binding.tvCpuValue.text = getString(R.string.fact_none)
             binding.tvMemValue.text = getString(R.string.fact_none)

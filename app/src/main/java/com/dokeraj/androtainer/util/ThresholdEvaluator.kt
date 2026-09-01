@@ -2,22 +2,41 @@ package com.dokeraj.androtainer.util
 
 import com.dokeraj.androtainer.models.AlertState
 import com.dokeraj.androtainer.models.ContainerThreshold
-import com.dokeraj.androtainer.models.KontainerStats
 
-/** Pure threshold evaluation, ported from the proven watchdog.py logic:
- * CPU alerts require a sustained streak (spiky metric), memory alerts fire
- * immediately, and every alert key is gated by a cooldown. The evaluator
- * mutates [AlertState]; the caller persists it. */
+/**
+ * Pure threshold evaluation, ported from the proven watchdog.py logic: memory
+ * alerts fire immediately, and every alert key is gated by a cooldown. The
+ * evaluator mutates [AlertState]; the caller persists it.
+ *
+ * The original required a streak of 3 CPU breaches because watchdog.py polled
+ * seconds apart and each reading was Docker's own one-second slice — three in a
+ * row was how it told a spike from real load. Carried onto a worker that runs
+ * every 15 minutes, that same 3 meant no CPU alert could arrive for 45 minutes,
+ * and made firing depend on three one-second slices landing above the line.
+ *
+ * The caller now measures CPU across the whole gap between runs, so a single
+ * reading over the threshold already means the container averaged that much for
+ * the entire interval. Sustain is therefore 1 by default: the spike protection
+ * lives in how the number is measured, not in how long the alert is withheld.
+ */
 object ThresholdEvaluator {
 
     data class Alert(val key: String, val title: String, val message: String)
 
     const val DEFAULT_COOLDOWN_SEC = 1800L
-    const val DEFAULT_CPU_SUSTAIN_POLLS = 3
+    const val DEFAULT_CPU_SUSTAIN_POLLS = 1
 
+    /**
+     * @param cpuPct average over the caller's whole interval, or null when this
+     *   run could not measure one (no baseline yet, or the counters reset under
+     *   it). A null leaves the streak untouched and raises no CPU alert — an
+     *   unreadable run is not evidence either way — while [memUsedMib] is still
+     *   evaluated, since memory needs no window.
+     */
     fun evaluate(
         name: String,
-        stats: KontainerStats,
+        cpuPct: Double?,
+        memUsedMib: Double,
         threshold: ContainerThreshold,
         state: AlertState,
         nowEpochSec: Long,
@@ -26,29 +45,32 @@ object ThresholdEvaluator {
     ): List<Alert> {
         val alerts = mutableListOf<Alert>()
 
-        threshold.cpuPct?.let { cpuLimit ->
-            val streak = if (stats.cpuPct > cpuLimit)
+        if (cpuPct != null) threshold.cpuPct?.let { cpuLimit ->
+            val streak = if (cpuPct > cpuLimit)
                 (state.cpuStreakByName[name] ?: 0) + 1
             else 0
             state.cpuStreakByName[name] = streak
 
             if (streak >= cpuSustainPolls) {
                 fire(state, "cpu:$name", nowEpochSec, cooldownSec) {
+                    val runs = if (streak > 1)
+                        String.format(java.util.Locale.US, " (%d checks in a row)", streak)
+                    else ""
                     Alert(it, "$name: high CPU",
                         String.format(java.util.Locale.US,
-                            "CPU %.0f%% is over your %.0f%% threshold (%d polls in a row)",
-                            stats.cpuPct, cpuLimit, streak))
+                            "CPU averaged %.0f%% since the last check — over your %.0f%% threshold%s",
+                            cpuPct, cpuLimit, runs))
                 }?.let(alerts::add)
             }
         }
 
         threshold.memMib?.let { memLimit ->
-            if (stats.memUsedMib > memLimit) {
+            if (memUsedMib > memLimit) {
                 fire(state, "mem:$name", nowEpochSec, cooldownSec) {
                     Alert(it, "$name: high memory",
                         String.format(java.util.Locale.US,
                             "Memory %.0f MiB is over your %.0f MiB threshold",
-                            stats.memUsedMib, memLimit))
+                            memUsedMib, memLimit))
                 }?.let(alerts::add)
             }
         }

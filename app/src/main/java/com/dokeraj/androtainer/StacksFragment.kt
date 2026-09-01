@@ -67,7 +67,9 @@ class StacksFragment : Fragment(R.layout.fragment_stacks) {
         // Containers come from the shared list ViewModel.
         val listModel = androidx.lifecycle.ViewModelProvider(requireActivity())
             .get(DockerListerViewModel::class.java)
-        listModel.statsState.observe(viewLifecycleOwner, Observer {
+        // Per sweep, not per container: this deserializes the whole history blob,
+        // which is far too expensive to run once for each of ~40 samples.
+        listModel.statsSweepDone.observe(viewLifecycleOwner, Observer {
             statsHistory = StatsHistoryStore.read(requireContext())
             adapter?.updateHistory(statsHistory, chartsEnabled(globalVars))
         })

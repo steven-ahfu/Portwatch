@@ -78,6 +78,7 @@ class DockerContainerAdapter(
 
     /** push fresh stats and rebind only the stats line (payload avoids card flicker) */
     fun updateStats(stats: Map<String, KontainerStats>) {
+        if (stats == statsById) return
         statsById = stats
         notifyItemRangeChanged(0, itemCount, PAYLOAD_STATS)
     }

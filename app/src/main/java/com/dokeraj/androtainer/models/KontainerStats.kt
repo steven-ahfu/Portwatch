@@ -10,13 +10,13 @@ data class KontainerStats(
         get() = if (memLimitBytes > 0) memUsedBytes.toDouble() / memLimitBytes * 100.0 else 0.0
 
     val memUsedMib: Double
-        get() = memUsedBytes / MIB
+        get() = memUsedBytes / BYTES_PER_MIB
 
     val memLimitMib: Double
-        get() = memLimitBytes / MIB
+        get() = memLimitBytes / BYTES_PER_MIB
 
     companion object {
-        private const val MIB = 1048576.0
+        const val BYTES_PER_MIB = 1048576.0
     }
 }
 

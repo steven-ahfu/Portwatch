@@ -297,14 +297,28 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
         dataViewModel.statsState.observe(viewLifecycleOwner, { stats ->
             latestStatsById = stats ?: emptyMap()
             recyclerAdapter.updateStats(latestStatsById)
+        })
 
-            if (latestStatsById.isNotEmpty()) {
+        /**
+         * Once per sweep, not once per container.
+         *
+         * This all used to hang off the per-container observer, so a sweep of 40
+         * containers ran it 40 times: 40 Gson round-trips of the whole history
+         * blob on the main thread, 40 full-list rebinds, and — when sorted by
+         * CPU or memory — 40 re-sorts, which visibly shuffled the cards for as
+         * long as the sweep lasted.
+         */
+        dataViewModel.statsSweepDone.observe(viewLifecycleOwner, { sampledIds ->
+            // Only what this sweep actually read. Readings carried over from an
+            // earlier sweep are fine to keep on the cards, but recording them
+            // again would draw a trend across a span nothing was sampled in.
+            val fresh = latestStatsById.filterKeys { it in (sampledIds ?: emptySet()) }
+            if (fresh.isNotEmpty()) {
                 StatsHistoryStore.record(requireContext(),
-                    latestStatsById.mapValues { (_, s) -> s.cpuPct to s.memUsedMib })
+                    fresh.mapValues { (_, s) -> s.cpuPct to s.memUsedMib })
                 statsHistory = StatsHistoryStore.read(requireContext())
                 recyclerAdapter.updateHistory(statsHistory, chartsEnabled())
             }
-
 
             val sortField = ((activity as MainActiviy).application as GlobalApp)
                 .appSettings?.sortField
@@ -694,7 +708,15 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
     }
 
     private companion object {
-        /** Matches StatsHistoryStore.SLOT_SECONDS so one poll fills one slot. */
-        const val STATS_POLL_MS = 30_000L
+        /**
+         * Also the window CPU is averaged over, since each sweep measures
+         * against the previous sweep's counters rather than the ~1s window the
+         * daemon samples internally.
+         *
+         * Two polls now land in one StatsHistoryStore.SLOT_SECONDS slot and the
+         * newer overwrites the older, so the card trends keep their 30s
+         * resolution while the live figures update twice as often.
+         */
+        const val STATS_POLL_MS = 15_000L
     }
 }

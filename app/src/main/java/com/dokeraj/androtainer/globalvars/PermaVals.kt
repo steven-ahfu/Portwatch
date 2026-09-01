@@ -8,4 +8,5 @@ object PermaVals {
     const val CONTAINER_THRESHOLDS = "CONTAINER_THRESHOLDS"
     const val ALERT_STATE = "ALERT_STATE"
     const val STATS_HISTORY = "STATS_HISTORY"
+const val CPU_BASELINES = "CPU_BASELINES"
 }

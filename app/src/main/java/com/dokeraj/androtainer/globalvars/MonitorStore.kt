@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.core.content.edit
 import com.dokeraj.androtainer.models.AlertState
 import com.dokeraj.androtainer.models.ContainerThreshold
+import com.dokeraj.androtainer.models.CpuSample
 import com.dokeraj.androtainer.models.Credential
 import com.dokeraj.androtainer.models.retrofit.AppSettings
 import com.dokeraj.androtainer.models.CredentialDeserializer
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
 import java.time.Instant
 
 /** SharedPreferences-backed store for threshold monitoring — usable from both the
@@ -39,6 +41,34 @@ object MonitorStore {
         } catch (e: Exception) {
             null
         }
+    }
+
+    private val CPU_BASELINE_TYPE =
+        object : TypeToken<MutableMap<String, CpuSample>>() {}.type
+
+    /**
+     * Raw CPU counters from the previous worker run, keyed by container id.
+     *
+     * On disk rather than in memory because the worker's process does not
+     * survive between runs — and the whole span it does not survive is exactly
+     * what the next run needs to measure across. Reading CPU from a single
+     * sample would mean judging a threshold on Docker's one-second slice, which
+     * for a bursty container is as likely to read 0.2% as 106%.
+     */
+    fun readCpuBaselines(context: Context): Map<String, CpuSample> {
+        val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
+        val json = prefs.getString(PermaVals.CPU_BASELINES, null) ?: return emptyMap()
+        return try {
+            Gson().fromJson<MutableMap<String, CpuSample>>(json, CPU_BASELINE_TYPE)
+                ?: emptyMap()
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun writeCpuBaselines(context: Context, baselines: Map<String, CpuSample>) {
+        val prefs = context.getSharedPreferences(PermaVals.SP_DB, Context.MODE_PRIVATE)
+        prefs.edit { putString(PermaVals.CPU_BASELINES, Gson().toJson(baselines)) }
     }
 
     fun readAlertState(context: Context): AlertState {

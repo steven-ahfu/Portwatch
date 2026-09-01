@@ -12,24 +12,38 @@ import com.dokeraj.androtainer.models.ContainerStateType
 import com.dokeraj.androtainer.models.HealthState
 import com.dokeraj.androtainer.models.StateAlertMode
 import com.dokeraj.androtainer.models.Kontainer
+import com.dokeraj.androtainer.models.CpuSample
 import com.dokeraj.androtainer.models.retrofit.NetworkMapper
-import com.dokeraj.androtainer.models.retrofit.StatsNetworkMapper
 import com.dokeraj.androtainer.util.NotificationHelper
+import com.dokeraj.androtainer.util.StatsCalculator
 import com.dokeraj.androtainer.util.ThresholdEvaluator
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.time.Instant
 
-/** Periodic background poll: fetches stats for containers the user has set
+/**
+ * Periodic background poll: fetches stats for containers the user has set
  * thresholds on and posts local notifications when a threshold is exceeded.
- * Scheduled via MainActiviy.syncMonitorWork(). */
+ * Scheduled via MainActiviy.syncMonitorWork().
+ *
+ * CPU is measured across the gap since the previous run, using counters kept in
+ * [MonitorStore.readCpuBaselines]. A reading therefore means "this container
+ * averaged this much for the whole interval", which is what a threshold alert
+ * should be answering. Docker's own one-second window is deliberately not used
+ * as a fallback here: for a bursty container it reads 0.2% or 106% depending on
+ * which second it lands in, and neither is grounds for waking someone's phone.
+ *
+ * This worker keeps its own baselines rather than sharing the foreground's
+ * CpuSampleStore. That store is in memory, does not survive the worker's
+ * process, and holds samples seconds old — measuring against one would collapse
+ * the window back to the noise this is avoiding.
+ */
 @HiltWorker
 class StatsMonitorWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters,
     private val kontainerRetrofit: KontainerRetrofit,
     private val networkMapper: NetworkMapper,
-    private val statsNetworkMapper: StatsNetworkMapper,
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -46,6 +60,21 @@ class StatsMonitorWorker @AssistedInject constructor(
 
         val state = MonitorStore.readAlertState(applicationContext)
         val now = Instant.now().epochSecond
+        val nowMillis = System.currentTimeMillis()
+
+        /**
+         * Periodic work is scheduled at a *minimum* interval — Doze and batching
+         * push runs out further. Allowing twice the interval lets a run whose
+         * fetch failed still be measured against on the next one, while
+         * discarding a baseline so old that averaging across it would describe
+         * the container's morning rather than its present.
+         */
+        val intervalMinutes = (settings?.monitorIntervalMinutes ?: 15).coerceAtLeast(15)
+        val maxWindowMillis = intervalMinutes * 2L * 60_000L
+
+        val baselines = MonitorStore.readCpuBaselines(applicationContext)
+        val updatedBaselines: MutableMap<String, CpuSample> = baselines.toMutableMap()
+        val sampledIds = mutableSetOf<String>()
 
         /** JWT users whose session expired get one cooldown-gated nudge and a
          * graceful skip — background re-login with a password is deliberately
@@ -121,19 +150,47 @@ class StatsMonitorWorker @AssistedInject constructor(
                     .replace("{endpointId}", endpointId)
                     .replace("{containerId}", container.id)
 
-                val stats = try {
-                    val dto = if (!credential.isUsingApiKey)
+                // Attempted, so keep its existing baseline even if the fetch
+                // fails: the run after next can then measure across both gaps.
+                sampledIds += container.id
+
+                val dto = try {
+                    if (!credential.isUsingApiKey)
                         kontainerRetrofit.getContainerStats(credential.jwt, statsUrl, false)
                     else
                         kontainerRetrofit.getContainerStatsApiKey(credential.jwt, statsUrl, false)
-                    statsNetworkMapper.mapStats(dto)
                 } catch (e: Exception) {
                     continue // one container failing must not kill the poll
                 }
 
-                ThresholdEvaluator.evaluate(container.name, stats, threshold, state, now)
+                // Null on the first run after a reboot, or when the container
+                // restarted and reset its counters. Memory is still evaluated:
+                // it needs no window, and should not go unchecked for an
+                // interval just because CPU could not be measured.
+                val cpuPct = StatsCalculator.calculate(
+                    dto,
+                    previous = baselines[container.id],
+                    nowMillis = nowMillis,
+                    maxWindowMillis = maxWindowMillis,
+                    allowDaemonWindow = false)?.cpuPct
+
+                StatsCalculator.rawSample(dto, nowMillis)
+                    ?.let { updatedBaselines[container.id] = it }
+
+                ThresholdEvaluator.evaluate(
+                    name = container.name,
+                    cpuPct = cpuPct,
+                    memUsedMib = StatsCalculator.memoryUsedMib(dto),
+                    threshold = threshold,
+                    state = state,
+                    nowEpochSec = now)
                     .forEach { NotificationHelper.notify(applicationContext, it) }
             }
+
+            // Drop containers no longer being watched, so removed thresholds and
+            // deleted containers cannot accumulate in prefs.
+            updatedBaselines.keys.retainAll(sampledIds)
+            MonitorStore.writeCpuBaselines(applicationContext, updatedBaselines)
 
             MonitorStore.writeAlertState(applicationContext, state)
             Result.success()

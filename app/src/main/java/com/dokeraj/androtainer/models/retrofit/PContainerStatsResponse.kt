@@ -3,8 +3,12 @@ package com.dokeraj.androtainer.models.retrofit
 import com.google.gson.annotations.SerializedName
 
 /** Subset of the Docker stats payload (GET .../containers/{id}/stats?stream=false).
- * With stream=false (and no one-shot) the daemon takes two samples, so precpu_stats
- * is populated and CPU% is computable from a single call. */
+ *
+ * With stream=false (and no one-shot) the daemon takes two samples, so
+ * precpu_stats is populated and a CPU% is computable from a single call — but
+ * only over the daemon's own ~1s window. StatsCalculator prefers to measure
+ * cpu_stats against the previous poll's counters instead; precpu_stats is the
+ * fallback for a container's first read. */
 data class PContainerStatsResponse(
     @SerializedName("cpu_stats") val cpuStats: PCpuStats?,
     @SerializedName("precpu_stats") val precpuStats: PCpuStats?,
