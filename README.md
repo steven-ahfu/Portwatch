@@ -8,8 +8,9 @@ This repository is a fork of [althafvly/AndroTainer](https://github.com/althafvl
 
 ### What this fork adds
 
-Adds visibility and alerting for CPU and memory utilization, modernizes some of the UI, fixes API key login issues, and that's about it.
+Adds stack management, visibility and alerting for CPU and memory utilization, modernizes some of the UI, fixes API key login issues, and that's about it.
 
+- **Stack management** — browse the environment's Portainer stacks with per-stack running/total and unhealthy rollups, drill in for env vars, published ports, networks and member containers, start or stop a whole stack, and redeploy it (pull & redeploy for git-backed stacks, re-apply the compose file for file-backed ones). Membership is derived from each container's `com.docker.compose.project` label, so containers started outside Compose are bucketed under “(no stack)” rather than dropped, and the container list gains a stack filter.
 - **Live CPU & memory visibility** — each container card shows current CPU % and memory usage (MiB and % of limit), fetched from the Docker stats API. The details page adds health status, restart count, uptime, exit code, and OOM-killed info from container inspect.
 - **Sorting & filtering** — sort the container list by name, uptime, creation date, CPU, or memory usage, and narrow it with multi-select state filters (running / healthy / exited / created) alongside live name search. Sort preferences are persisted.
 - **Threshold notifications** — set per-container CPU and memory thresholds in the app; a periodic background worker (WorkManager) polls stats and posts a local notification when a threshold is exceeded or a container turns unhealthy, with cooldowns to avoid notification spam.
