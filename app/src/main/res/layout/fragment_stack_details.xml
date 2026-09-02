@@ -189,6 +189,13 @@
                         android:visibility="gone"
                         tools:visibility="visible" />
 
+                    <!--
+                      Both modes are their own button rather than one button
+                      behind a menu: they are not variants of one action - the
+                      cheap recreate and the one that re-pulls every image have
+                      very different costs, and picking between them should not
+                      need a tap to discover.
+                    -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnStackRedeploy"
                         style="@style/Widget.Material3Expressive.Button.TonalButton"
@@ -198,6 +205,17 @@
                         android:text="@string/stack_redeploy"
                         android:textAllCaps="false"
                         app:icon="@drawable/ic_redeploy"
+                        app:iconGravity="textStart" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStackRedeployPull"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:text="@string/stack_redeploy_pull"
+                        android:textAllCaps="false"
+                        app:icon="@drawable/ic_pull_redeploy"
                         app:iconGravity="textStart" />
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator

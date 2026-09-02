@@ -58,6 +58,17 @@ class MainActiviy : AppCompatActivity() {
         loginToDockerLister = msg
     }
 
+    /**
+     * The app's one snackbar.
+     *
+     * [snackBckColor] is tinted onto the themed background rather than painted
+     * over it with setBackgroundColor: that call replaces the M3 shape drawable
+     * with a flat rectangle, which is what made every snackbar in the app a
+     * square edge-to-edge bar instead of the inset, rounded, elevated container
+     * the Material3Expressive theme already provides. Shape, inset and
+     * elevation come from Widget.AndroTainer.Snackbar; only the colour, which
+     * carries meaning here (running / exited / unhealthy), is set in code.
+     */
     fun showGenericSnack(
         context: Context,
         view: View,
@@ -66,24 +77,19 @@ class MainActiviy : AppCompatActivity() {
         snackBckColor: Int,
         duration: Int = 3000,
     ) {
-
-        val markwon = Markwon.create(context);
+        val markwon = Markwon.create(context)
         val mardownFormattedText: Spanned = markwon.toMarkdown(snackbarText)
 
-        val snackbar = Snackbar.make(
-            view,
-            mardownFormattedText,
-            duration
-        )
+        val snackbar = Snackbar.make(view, mardownFormattedText, duration)
+            .setBackgroundTint(ContextCompat.getColor(context, snackBckColor))
+            .setTextColor(ContextCompat.getColor(context, textColor))
+            .setActionTextColor(ContextCompat.getColor(context, textColor))
 
-        val snackbarView: View = snackbar.view
-        val snackbarTextId: Int = R.id.snackbar_text
-
-        val textView = snackbarView.findViewById<View>(snackbarTextId) as TextView
-        textView.textAlignment = View.TEXT_ALIGNMENT_CENTER
-        textView.setTextColor(ContextCompat.getColor(context, textColor))
-
-        snackbarView.setBackgroundColor(ContextCompat.getColor(context, snackBckColor))
+        // Start-aligned per M3; the text was centred back when the bar spanned
+        // the full width and had no shape to align to.
+        val textView = snackbar.view.findViewById<TextView>(R.id.snackbar_text)
+        textView.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        textView.maxLines = 3
 
         snackbar.show()
     }

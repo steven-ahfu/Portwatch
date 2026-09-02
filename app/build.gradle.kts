@@ -47,8 +47,8 @@ android {
         applicationId = "org.thayyil.androtainer"
         minSdk = 29
         targetSdk = 36
-        versionCode = 27
-        versionName = "2.4.5"
+        versionCode = 28
+        versionName = "2.4.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

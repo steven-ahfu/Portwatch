@@ -123,10 +123,13 @@ class StacksFragment : Fragment(R.layout.fragment_stacks) {
                     render()
                 }
                 is DataState.Error -> {
+                    // Not the same thing as an environment with no stacks: the
+                    // list keeps whatever it last had, so saying "none here"
+                    // would contradict the rows still on screen.
                     binding.srlStacks.isRefreshing = false
                     globActivity.showGenericSnack(requireContext(), requireView(),
-                        getString(R.string.stacks_empty),
-                        R.color.md_theme_onError, R.color.status_unhealthy)
+                        getString(R.string.stacks_load_failed),
+                        R.color.md_theme_onError, R.color.status_exited)
                 }
                 is DataState.CardSuccess -> {
                     val name = busy.firstOrNull()
@@ -353,8 +356,7 @@ class StacksFragment : Fragment(R.layout.fragment_stacks) {
         val globalVars = (activity as MainActiviy).application as GlobalApp
         val settings = globalVars.appSettings
 
-        val composed = StackComposer.compose(
-            stacks, containers, getString(R.string.stack_no_stack))
+        val composed = StackComposer.compose(stacks, containers)
 
         val filtered = StackListOrganizer.filter(
             composed,

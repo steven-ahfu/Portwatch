@@ -202,13 +202,13 @@
     <!-- stacks -->
     <string name="stacks_title" translatable="false">Stacks</string>
     <string name="stacks_empty" translatable="false">No stacks on this environment.</string>
+    <string name="stacks_load_failed" translatable="false">Could not load stacks</string>
     <string name="stack_redeploy" translatable="false">Redeploy</string>
     <string name="stack_summary" translatable="false">%1$d of %2$d running</string>
     <string name="stack_inactive" translatable="false">inactive</string>
     <string name="stack_git" translatable="false">git</string>
     <string name="stack_swarm" translatable="false">swarm</string>
     <string name="stack_unmanaged" translatable="false">unmanaged</string>
-    <string name="stack_no_stack" translatable="false">(no stack)</string>
     <string name="stack_redeploy_title" translatable="false">Redeploy %1$s?</string>
     <string name="stack_redeploy_body_git" translatable="false">Pulls the latest commit and recreates the services in this stack. Running containers will restart.</string>
     <string name="stack_redeploy_body_file" translatable="false">Re-applies the compose file and recreates the services in this stack. Running containers will restart.</string>

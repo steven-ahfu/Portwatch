@@ -114,6 +114,9 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.AndroTainer.Dialog</item>
         <item name="materialCardViewStyle">@style/Widget.AndroTainer.CardView</item>
         <item name="android:popupMenuStyle">@style/Widget.AndroTainer.PopupMenu</item>
+        <item name="snackbarStyle">@style/Widget.AndroTainer.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.AndroTainer.Snackbar.TextView</item>
+        <item name="snackbarButtonStyle">@style/Widget.AndroTainer.Snackbar.Button</item>
     </style>
 
     <!--
@@ -294,5 +297,26 @@
     <style name="Widget.AndroTainer.PopupMenu" parent="Widget.Material3.PopupMenu">
         <item name="android:popupBackground">@drawable/bg_popup_menu</item>
         <item name="android:popupElevation">@dimen/elevation_level2</item>
+    </style>
+
+    <!--
+      Snackbar. Inset from the screen edges and rounded at the large token, so
+      it reads as a floating container rather than a bar welded to the bottom of
+      the window. The colour is set per message in MainActiviy.showGenericSnack -
+      it encodes the outcome - so it is deliberately not pinned here.
+    -->
+    <style name="Widget.AndroTainer.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/ShapeAppearance.AndroTainer.Large</item>
+        <item name="android:layout_margin">@dimen/space_3</item>
+        <item name="elevation">@dimen/elevation_level3</item>
+        <item name="animationMode">fade</item>
+    </style>
+
+    <style name="Widget.AndroTainer.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.BodyMedium</item>
+    </style>
+
+    <style name="Widget.AndroTainer.Snackbar.Button" parent="Widget.Material3Expressive.Button.TextButton.Snackbar">
+        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.LabelLargeEmphasized</item>
     </style>
 </resources>

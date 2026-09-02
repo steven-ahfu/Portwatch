@@ -1,9 +1,7 @@
 package com.dokeraj.androtainer
 
 import android.os.Bundle
-import android.view.ContextThemeWrapper
 import android.view.View
-import android.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -19,7 +17,6 @@ import com.dokeraj.androtainer.models.Kontainer
 import com.dokeraj.androtainer.models.Stack
 import com.dokeraj.androtainer.util.DataState
 import com.dokeraj.androtainer.util.RelativeTime
-import com.dokeraj.androtainer.util.StackComposer
 import com.dokeraj.androtainer.viewmodels.DockerListerViewModel
 import com.dokeraj.androtainer.viewmodels.StackStateEvent
 import com.dokeraj.androtainer.viewmodels.StacksViewModel
@@ -88,10 +85,7 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
             }
             list?.filterIsInstance<Kontainer>()?.let {
                 containers = it.filter { c ->
-                    (c.stackName ?: StackComposer.NO_STACK_KEY)
-                        .equals(args.stackName, ignoreCase = true) ||
-                        (args.stackId == -1 && c.stackName == null &&
-                            args.stackName == getString(R.string.stack_no_stack))
+                    c.stackName?.equals(args.stackName, ignoreCase = true) == true
                 }
                 render()
             }
@@ -103,6 +97,13 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
                     stack = ds.data.firstOrNull { it.id == args.stackId }
                     render()
                 }
+                is DataState.Error ->
+                    // Without this the page silently falls back to the "Portainer
+                    // does not manage this stack" copy, which is a different and
+                    // untrue explanation for a stack list that simply failed.
+                    globActivity.showGenericSnack(requireContext(), requireView(),
+                        getString(R.string.stacks_load_failed),
+                        R.color.md_theme_onError, R.color.status_exited)
                 is DataState.CardLoading -> setBusy(true)
                 is DataState.CardSuccess -> {
                     setBusy(false)
@@ -126,23 +127,11 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
             adapter?.updateStats(stats ?: emptyMap())
         })
 
-        binding.btnStackRedeploy.setOnClickListener { anchor ->
-            // Same two choices the list row offers, so the action means the same
-            // thing wherever it is reached from.
-            val popup = PopupMenu(
-                ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_AndroTainer_PopupMenu),
-                anchor)
-            popup.menu.add(0, MENU_REDEPLOY, 0, R.string.stack_redeploy)
-            popup.menu.add(0, MENU_REDEPLOY_PULL, 1, R.string.stack_redeploy_pull)
-            popup.setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    MENU_REDEPLOY -> confirmRedeploy(globalVars, pullImage = false)
-                    MENU_REDEPLOY_PULL -> confirmRedeploy(globalVars, pullImage = true)
-                    else -> return@setOnMenuItemClickListener false
-                }
-                true
-            }
-            popup.show()
+        binding.btnStackRedeploy.setOnClickListener {
+            confirmRedeploy(globalVars, pullImage = false)
+        }
+        binding.btnStackRedeployPull.setOnClickListener {
+            confirmRedeploy(globalVars, pullImage = true)
         }
         loadStacks(globalVars)
     }
@@ -159,6 +148,7 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
     private fun setBusy(busy: Boolean) {
         binding.piStackRedeploy.visibility = if (busy) View.VISIBLE else View.GONE
         binding.btnStackRedeploy.isEnabled = !busy && stack != null
+        binding.btnStackRedeployPull.isEnabled = !busy && stack != null
     }
 
     private fun render() {
@@ -204,10 +194,11 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
         // Compose projects Portainer does not manage have no stack id, so there
         // is nothing to redeploy against - say why rather than showing a dead button.
         binding.tvStackUnmanaged.visibility = if (s == null) View.VISIBLE else View.GONE
-        binding.btnStackRedeploy.visibility = if (s == null) View.GONE else View.VISIBLE
-        // One label for both modes now: the menu behind it names them.
-        binding.btnStackRedeploy.text = getString(R.string.stack_redeploy)
+        val canRedeploy = if (s == null) View.GONE else View.VISIBLE
+        binding.btnStackRedeploy.visibility = canRedeploy
+        binding.btnStackRedeployPull.visibility = canRedeploy
         binding.btnStackRedeploy.isEnabled = s != null
+        binding.btnStackRedeployPull.isEnabled = s != null
 
         adapter?.submitList(containers.sortedBy { it.name })
     }
@@ -250,11 +241,6 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
                     pullImage = pullImage))
             }
             .show()
-    }
-
-    private companion object {
-        const val MENU_REDEPLOY = 1
-        const val MENU_REDEPLOY_PULL = 2
     }
 
     override fun onDestroyView() {

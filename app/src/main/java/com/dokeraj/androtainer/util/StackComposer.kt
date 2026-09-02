@@ -10,20 +10,19 @@ import com.dokeraj.androtainer.models.StackWithContainers
  * Portainer's stack object carries no container list; the only link is the
  * com.docker.compose.project label, matched case-insensitively against the stack
  * name. Containers started outside Compose (Portainer itself, one-off
- * `docker run`) carry no such label and are bucketed under "(no stack)" rather
- * than silently dropped - on a real host that is a meaningful slice of them.
+ * `docker run`) carry no such label and are simply not stacks - they belong to
+ * the container list, and bucketing them into a fake "(no stack)" row only put a
+ * thing that cannot be redeployed, opened or reasoned about on a stacks screen.
  */
 object StackComposer {
-
-    const val NO_STACK_KEY = "\u0000none"
 
     fun compose(
         stacks: List<Stack>,
         containers: List<Kontainer>,
-        noStackLabel: String,
     ): List<StackWithContainers> {
-        val byProject: Map<String, List<Kontainer>> =
-            containers.groupBy { it.stackName?.lowercase()?.takeIf { p -> p.isNotBlank() } ?: NO_STACK_KEY }
+        val byProject: Map<String, List<Kontainer>> = containers
+            .filter { !it.stackName.isNullOrBlank() }
+            .groupBy { it.stackName!!.lowercase() }
 
         val known = stacks.map { stack ->
             StackWithContainers(
@@ -37,14 +36,10 @@ object StackComposer {
         // e.g. brought up with docker compose directly rather than through it.
         val knownNames = stacks.map { it.name.lowercase() }.toSet()
         val orphanProjects = byProject.keys
-            .filter { it != NO_STACK_KEY && it !in knownNames }
+            .filter { it !in knownNames }
             .sorted()
             .map { StackWithContainers(null, it, byProject[it].orEmpty()) }
 
-        val unlabelled = byProject[NO_STACK_KEY].orEmpty()
-        val noStack = if (unlabelled.isEmpty()) emptyList()
-        else listOf(StackWithContainers(null, noStackLabel, unlabelled))
-
-        return known.sortedBy { it.name.lowercase() } + orphanProjects + noStack
+        return known.sortedBy { it.name.lowercase() } + orphanProjects
     }
 }

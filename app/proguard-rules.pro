@@ -26,14 +26,16 @@
 -keepattributes Signature
 -keepattributes *Annotation*
 
-# Gson must invoke constructors for collection subclasses so their backing storage is initialized.
--keepclassmembers class com.dokeraj.androtainer.models.retrofit.PEndpointsResponse {
+# Gson must invoke constructors for collection subclasses so their backing storage
+# is initialized. Nothing in the app calls `new PStacksResponse()` - only Gson does,
+# reflectively - so without this R8 drops the constructor, Gson silently falls back
+# to a plain ArrayList, and the response fails to cast. Listed per package rather
+# than per class: naming them one at a time is how PStacksResponse was missed and
+# the stack list came back empty on every release build.
+-keepclassmembers class com.dokeraj.androtainer.models.retrofit.** {
     <init>();
 }
--keepclassmembers class com.dokeraj.androtainer.models.retrofit.PContainersResponse {
-    <init>();
-}
--keepclassmembers class com.dokeraj.androtainer.models.logos.Logos {
+-keepclassmembers class com.dokeraj.androtainer.models.logos.** {
     <init>();
 }
 

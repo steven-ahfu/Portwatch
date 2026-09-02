@@ -42,8 +42,7 @@ class StackComposerTest {
     fun `containers group under their compose project`() {
         val result = StackComposer.compose(
             listOf(stack(1, "immich")),
-            listOf(container("immich_server", "immich"), container("immich_pg", "immich")),
-            "(no stack)")
+            listOf(container("immich_server", "immich"), container("immich_pg", "immich")))
 
         assertEquals(1, result.size)
         assertEquals("immich", result[0].name)
@@ -54,32 +53,35 @@ class StackComposerTest {
     fun `label match is case-insensitive against the stack name`() {
         val result = StackComposer.compose(
             listOf(stack(1, "Immich")),
-            listOf(container("immich_server", "immich")),
-            "(no stack)")
+            listOf(container("immich_server", "immich")))
         assertEquals(1, result[0].totalCount)
     }
 
     @Test
-    fun `unlabelled containers bucket under no stack rather than vanishing`() {
+    fun `containers with no compose project are left off the stacks list`() {
         val result = StackComposer.compose(
             listOf(stack(1, "immich")),
-            listOf(container("immich_server", "immich"), container("portainer")),
-            "(no stack)")
+            listOf(container("immich_server", "immich"), container("portainer")))
 
-        val noStack = result.last()
-        assertEquals("(no stack)", noStack.name)
-        assertEquals(1, noStack.totalCount)
-        assertNull(noStack.stack)
-        // and nothing is lost
-        assertEquals(2, result.sumOf { it.totalCount })
+        assertEquals(1, result.size)
+        assertEquals("immich", result[0].name)
+        assertEquals(1, result[0].totalCount)
+        assertTrue(result.none { it.containers.any { c -> c.name == "portainer" } })
+    }
+
+    @Test
+    fun `a blank compose label counts as no stack`() {
+        val result = StackComposer.compose(
+            emptyList(),
+            listOf(container("odd", stack = "   ")))
+        assertTrue(result.isEmpty())
     }
 
     @Test
     fun `compose projects portainer does not manage still appear`() {
         val result = StackComposer.compose(
             emptyList(),
-            listOf(container("web", "handrolled")),
-            "(no stack)")
+            listOf(container("web", "handrolled")))
 
         assertEquals(1, result.size)
         assertEquals("handrolled", result[0].name)
@@ -91,8 +93,7 @@ class StackComposerTest {
     fun `a stack with no running containers reports zero`() {
         val result = StackComposer.compose(
             listOf(stack(1, "komga")),
-            listOf(container("komga", "komga", state = ContainerStateType.EXITED)),
-            "(no stack)")
+            listOf(container("komga", "komga", state = ContainerStateType.EXITED)))
         assertEquals(0, result[0].runningCount)
         assertEquals(1, result[0].totalCount)
     }
@@ -106,8 +107,7 @@ class StackComposerTest {
                     Port("2283", "2283", "tcp"), Port("2283", "2283", "tcp"))),
                 container("b", "immich", ports = listOf(
                     Port("5432", "5432", "tcp"), Port("80", null, "tcp"))),
-            ),
-            "(no stack)")
+            ))
 
         assertEquals(listOf("2283", "5432"), result[0].publishedPorts)
     }
@@ -120,13 +120,12 @@ class StackComposerTest {
                 container("a", "immich", network = "immich_default"),
                 container("b", "immich", network = "immich_default"),
                 container("c", "immich", network = "bridge"),
-            ),
-            "(no stack)")
+            ))
         assertEquals(setOf("immich_default", "bridge"), result[0].networks.toSet())
     }
 
     @Test
     fun `empty input yields no groups`() {
-        assertTrue(StackComposer.compose(emptyList(), emptyList(), "(no stack)").isEmpty())
+        assertTrue(StackComposer.compose(emptyList(), emptyList()).isEmpty())
     }
 }
