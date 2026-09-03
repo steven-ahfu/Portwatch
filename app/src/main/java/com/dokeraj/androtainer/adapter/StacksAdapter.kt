@@ -146,6 +146,7 @@ class StacksAdapter(
         b.cardStack.setOnClickListener { onOpen(item) }
 
         b.btnStackRedeploy.setOnClickListener { anchor ->
+            if (item.name in busy) return@setOnClickListener
             val popup = PopupMenu(
                 ContextThemeWrapper(ctx, R.style.ThemeOverlay_AndroTainer_PopupMenu), anchor)
             popup.menu.add(0, MENU_REDEPLOY, 0, R.string.stack_redeploy)
@@ -192,6 +193,7 @@ class StacksAdapter(
     private fun bindBusy(holder: StackViewHolder, item: StackWithContainers) {
         val working = item.name in busy
         holder.binding.piStackBusy.visibility = if (working) View.VISIBLE else View.GONE
+        holder.binding.btnStackRedeploy.isEnabled = !working
         holder.binding.btnStackRedeploy.visibility =
             if (!working && onRedeploy != null && item.stack != null) View.VISIBLE else View.GONE
     }

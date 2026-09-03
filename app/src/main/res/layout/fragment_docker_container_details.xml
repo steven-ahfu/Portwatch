@@ -143,6 +143,17 @@
                 </com.google.android.material.button.MaterialButtonGroup>
             </HorizontalScrollView>
 
+            <com.google.android.material.loadingindicator.LoadingIndicator
+                android:id="@+id/liContainerAction"
+                style="@style/Widget.Material3.LoadingIndicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_2"
+                android:contentDescription="@string/container_action_in_progress"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
             <!-- ===================== Live stats ===================== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardContainerStats"

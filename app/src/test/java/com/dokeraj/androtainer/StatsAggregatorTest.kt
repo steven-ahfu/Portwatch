@@ -74,6 +74,20 @@ class StatsAggregatorTest {
     }
 
     @Test
+    fun `memory-only background sample does not manufacture zero cpu`() {
+        val sample = StatsSeries(
+            lastSlot = 100,
+            cpu = mutableListOf(Float.NaN),
+            mem = mutableListOf(256f),
+        )
+
+        val result = StatsAggregator.aggregate(mapOf("a" to sample), listOf("a"))
+
+        assertTrue(result.cpu.single().isNaN())
+        assertEquals(256f, result.mem.single())
+    }
+
+    @Test
     fun `a slot nobody reported stays a gap rather than reading as zero`() {
         val a = StatsSeries(
             lastSlot = 102,

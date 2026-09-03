@@ -168,10 +168,12 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 /** page-triggered start/stop/restart/pause round-trips — do NOT pop */
                 is DataState.CardLoading -> {
                     isActionInFlight = true
+                    binding.liContainerAction.visibility = View.VISIBLE
                     setActionButtonsEnabled(false)
                 }
                 is DataState.CardSuccess -> {
                     isActionInFlight = false
+                    binding.liContainerAction.visibility = View.GONE
                     ds.data.firstOrNull { it.id == args.dContainer.id }?.let { updated ->
                         currentState = updated.state
                     }
@@ -179,6 +181,7 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 }
                 is DataState.CardError -> {
                     isActionInFlight = false
+                    binding.liContainerAction.visibility = View.GONE
                     refreshActionButtons()
                     mainActivity.showGenericSnack(requireContext(),
                         requireView(),
@@ -265,10 +268,16 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         binding.btnActionStartStop.isEnabled = enabled
         binding.btnActionRestart.isEnabled = enabled
         binding.btnActionPause.isEnabled = enabled
+        binding.btnActionLogs.isEnabled = enabled
+        binding.btnActionAlerts.isEnabled = enabled
     }
 
     /** labels/enabled states follow the container's current state */
     private fun refreshActionButtons() {
+        val actionInProgress = currentState == ContainerStateType.TRANSITIONING ||
+            currentState == ContainerStateType.RESTARTING
+        binding.liContainerAction.visibility = if (actionInProgress) View.VISIBLE else View.GONE
+
         when (currentState) {
             ContainerStateType.RUNNING -> {
                 binding.btnActionStartStop.text = getString(R.string.action_stop)

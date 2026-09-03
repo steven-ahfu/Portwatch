@@ -121,7 +121,7 @@ class DockerContainerAdapter(
         val series = history[item.id]?.toHistory()
         val show = chartsEnabled && series != null && series.hasCpu
         holder.chartView.visibility = if (show) View.VISIBLE else View.GONE
-        if (!show || series == null) return
+        if (!show) return
 
         holder.chartView.setBackgroundMode(true)
         // A fixed 0-100 axis pinned every real container flat against the bottom
@@ -175,9 +175,18 @@ class DockerContainerAdapter(
             }
         }
 
-        holder.cardHolderLayout.setOnLongClickListener {
+        val actionInProgress = currentItem.state == ContainerStateType.TRANSITIONING ||
+            currentItem.state == ContainerStateType.RESTARTING
+        holder.cardHolderLayout.setOnLongClickListener(if (actionInProgress) null else View.OnLongClickListener {
             showContainerActions(holder.cardHolderLayout, currentItem)
             true
+        })
+        holder.cardHolderLayout.isLongClickable = !actionInProgress
+
+        if (actionInProgress) {
+            holder.cardHolderLayout.tooltipText = context.getString(R.string.container_action_in_progress)
+        } else {
+            holder.cardHolderLayout.tooltipText = null
         }
 
         bindStats(holder, currentItem)
@@ -197,6 +206,7 @@ class DockerContainerAdapter(
         val stackTagView: TextView = binding.tvStackTag
         val alertBellView: ImageView = binding.ivAlertBell
         val chartView: SparklineView = binding.sparkCard
+        val busyIndicator = binding.liContainerBusy
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -339,9 +349,12 @@ class DockerContainerAdapter(
 
     private fun bindState(holder: ContainerViewHolder, item: Kontainer) {
         val visual = visualFor(item)
+        val actionInProgress = item.state == ContainerStateType.TRANSITIONING ||
+            item.state == ContainerStateType.RESTARTING
 
         holder.stateRailView.backgroundTintList =
             ContextCompat.getColorStateList(context, visual.railColor)
+        holder.busyIndicator.visibility = if (actionInProgress) View.VISIBLE else View.GONE
 
         holder.dockerStatusView.text = StatusFormatter.uptimeLine(item.status)
 

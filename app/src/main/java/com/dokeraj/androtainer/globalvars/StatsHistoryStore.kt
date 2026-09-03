@@ -13,7 +13,7 @@ import com.google.gson.reflect.TypeToken
  * trend instead of a single instantaneous number.
  *
  * Backed by SharedPreferences + Gson to match [MonitorStore]; the app has no
- * database and 60 floats per container does not justify adding one. Written by
+ * database and 120 compact samples per container does not justify adding one. Written by
  * both the foreground poller and StatsMonitorWorker, so history keeps
  * accumulating while the app is closed.
  *
@@ -23,10 +23,10 @@ import com.google.gson.reflect.TypeToken
  */
 object StatsHistoryStore {
 
-    /** 60 slots x 30s = 30 minutes. */
+    /** 120 slots x 30s = 60 minutes: enough for 15-30 minute background samples. */
     const val SLOT_SECONDS = 30L
-    const val MAX_SLOTS = 60
-    private const val EVICT_AFTER_SECONDS = 2 * 60 * 60L
+    const val MAX_SLOTS = 120
+    private const val EVICT_AFTER_SECONDS = 4 * 60 * 60L
 
     private val TYPE = object : TypeToken<MutableMap<String, StatsSeries>>() {}.type
 
@@ -61,6 +61,7 @@ object StatsHistoryStore {
      * Record one sample per container. [samples] maps container id to
      * (cpuPct, memUsedMib).
      */
+    @Synchronized
     fun record(
         context: Context,
         samples: Map<String, Pair<Double, Double>>,

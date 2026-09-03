@@ -18,6 +18,10 @@ local.properties
 *.jks
 *.keystore
 *.p12
+*.pem
+*.key
+*secret*
+*credentials*
 *.keystore.base64
 *.jks.base64
 keystore.properties

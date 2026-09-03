@@ -96,11 +96,14 @@
     <string name="tips_title" translatable="false">Tips &amp; shortcuts</string>
     <string name="got_it" translatable="false">Got it</string>
     <string name="search_hint">Search container name</string>
-    <string name="api_key_hint">Api Key</string>
+    <string name="api_key_hint">API key</string>
     <string name="login_subtitle" translatable="false">Connect to your Portainer server</string>
     <string name="username_hint">UserName</string>
     <string name="password_hint">Password</string>
-    <string name="use_api_key">Use Api Key</string>
+    <string name="use_api_key">Use API key</string>
+    <string name="api_key_recommended" translatable="false">Recommended: API keys keep background history and alerts running after login sessions expire.</string>
+    <string name="container_action_in_progress" translatable="false">Container action in progress</string>
+    <string name="stack_redeploy_in_progress" translatable="false">Stack redeploy in progress</string>
     <string name="no_saved_credentials">No saved user credentials</string>
     <string name="auto_refresh">Auto Refresh</string>
     <string name="timestamp">Timestamp</string>

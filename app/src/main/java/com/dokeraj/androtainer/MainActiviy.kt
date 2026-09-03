@@ -365,25 +365,15 @@ class MainActiviy : AppCompatActivity() {
     }
 
     /**
-     * (re)schedule or cancel the periodic monitor.
+     * (Re)schedule the periodic metrics and alert monitor.
      *
-     * State alerts (exit / unhealthy) are the reason this checks more than the
-     * threshold list. The worker itself already runs on either trigger, but this
-     * used to cancel the work outright whenever no CPU/memory threshold existed
-     * - so for anyone who only wanted "tell me when something dies", nothing was
-     * ever scheduled and no notification could arrive.
+     * It stays scheduled because utilization history is useful even when every
+     * notification is disabled; the worker exits cheaply until a credential has
+     * been selected. WorkManager batches this network-constrained work and
+     * respects Doze.
      */
     fun syncMonitorWork() {
         val workManager = WorkManager.getInstance(this)
-        val thresholds = MonitorStore.readThresholds(this)
-        val stateAlertsOn =
-            (this.application as GlobalApp).appSettings?.stateAlertsEnabled ?: true
-
-        if (thresholds.isEmpty() && !stateAlertsOn) {
-            workManager.cancelUniqueWork(StatsMonitorWorker.UNIQUE_WORK_NAME)
-            return
-        }
-
         val intervalMinutes =
             ((this.application as GlobalApp).appSettings?.monitorIntervalMinutes ?: 15)
                 .coerceAtLeast(15)

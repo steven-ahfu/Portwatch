@@ -8,12 +8,12 @@ import com.dokeraj.androtainer.R
 import com.dokeraj.androtainer.globalvars.MonitorStore
 import com.dokeraj.androtainer.globalvars.StatsHistoryStore
 import com.dokeraj.androtainer.interfaces.KontainerRetrofit
-import com.dokeraj.androtainer.models.ContainerStateType
 import com.dokeraj.androtainer.models.HealthState
 import com.dokeraj.androtainer.models.StateAlertMode
 import com.dokeraj.androtainer.models.Kontainer
 import com.dokeraj.androtainer.models.CpuSample
 import com.dokeraj.androtainer.models.retrofit.NetworkMapper
+import com.dokeraj.androtainer.util.BackgroundStatsPlanner
 import com.dokeraj.androtainer.util.NotificationHelper
 import com.dokeraj.androtainer.util.StatsCalculator
 import com.dokeraj.androtainer.util.ThresholdEvaluator
@@ -22,16 +22,15 @@ import dagger.assisted.AssistedInject
 import java.time.Instant
 
 /**
- * Periodic background poll: fetches stats for containers the user has set
- * thresholds on and posts local notifications when a threshold is exceeded.
+ * Periodic background poll: persists utilization for every running container
+ * and posts local notifications when a configured threshold is exceeded.
  * Scheduled via MainActiviy.syncMonitorWork().
  *
- * CPU is measured across the gap since the previous run, using counters kept in
- * [MonitorStore.readCpuBaselines]. A reading therefore means "this container
- * averaged this much for the whole interval", which is what a threshold alert
- * should be answering. Docker's own one-second window is deliberately not used
- * as a fallback here: for a bursty container it reads 0.2% or 106% depending on
- * which second it lands in, and neither is grounds for waking someone's phone.
+ * Alert CPU is measured across the gap since the previous run, using counters
+ * kept in [MonitorStore.readCpuBaselines]. An alert therefore means "this
+ * container averaged this much for the whole interval". Docker's one-second
+ * window is only allowed to seed history on a first read; it never decides
+ * whether to wake someone with a threshold notification.
  *
  * This worker keeps its own baselines rather than sharing the foreground's
  * CpuSampleStore. That store is in memory, does not survive the worker's
@@ -50,10 +49,6 @@ class StatsMonitorWorker @AssistedInject constructor(
         val thresholds = MonitorStore.readThresholds(applicationContext)
         val settings = MonitorStore.readAppSettings(applicationContext)
         val stateAlertsOn = settings?.stateAlertsEnabled ?: true
-
-        // Used to bail whenever no thresholds existed, which would have made
-        // state alerts unreachable for anyone who never set a CPU/memory limit.
-        if (thresholds.isEmpty() && !stateAlertsOn) return Result.success()
 
         val credential = MonitorStore.readCurrentCredential(applicationContext)
             ?: return Result.success()
@@ -100,11 +95,6 @@ class StatsMonitorWorker @AssistedInject constructor(
                 kontainerRetrofit.listDockerContainersApiKey(credential.jwt, listUrl, 1)
 
             val containers: List<Kontainer> = networkMapper.mapFromEntityList(response)
-            // Keyed case-insensitively: thresholds saved before container names
-            // stopped being title-cased are stored under the old casing, and a
-            // case-sensitive lookup would silently orphan every one of them.
-            val thresholdByName = thresholds.associateBy { it.containerName.lowercase() }
-
             val modeByName = thresholds.associate {
                 it.containerName.lowercase() to (it.stateAlertMode ?: StateAlertMode.DEFAULT)
             }
@@ -142,8 +132,12 @@ class StatsMonitorWorker @AssistedInject constructor(
                     }
                 }
 
-                val threshold = thresholdByName[container.name.lowercase()] ?: continue
-                if (container.state != ContainerStateType.RUNNING) continue
+            }
+
+            val targets = BackgroundStatsPlanner.plan(containers, thresholds)
+            val historySamples = mutableMapOf<String, Pair<Double, Double>>()
+
+            for ((container, threshold) in targets) {
 
                 val statsUrl = applicationContext.getString(R.string.getContainerStats)
                     .replace("{baseUrl}", baseUrl)
@@ -163,32 +157,48 @@ class StatsMonitorWorker @AssistedInject constructor(
                     continue // one container failing must not kill the poll
                 }
 
-                // Null on the first run after a reboot, or when the container
-                // restarted and reset its counters. Memory is still evaluated:
-                // it needs no window, and should not go unchecked for an
-                // interval just because CPU could not be measured.
-                val cpuPct = StatsCalculator.calculate(
+                // Alerts use the long poll-to-poll CPU window. History may use
+                // Docker's short window on the first run so opening the app does
+                // not need to wait through two WorkManager intervals.
+                val alertCpuPct = StatsCalculator.calculate(
                     dto,
                     previous = baselines[container.id],
                     nowMillis = nowMillis,
                     maxWindowMillis = maxWindowMillis,
                     allowDaemonWindow = false)?.cpuPct
+                val historyStats = StatsCalculator.calculate(
+                    dto,
+                    previous = baselines[container.id],
+                    nowMillis = nowMillis,
+                    maxWindowMillis = maxWindowMillis,
+                    allowDaemonWindow = true)
+                val memUsedMib = StatsCalculator.memoryUsedMib(dto)
+
+                historySamples[container.id] =
+                    (historyStats?.cpuPct ?: Double.NaN) to memUsedMib
 
                 StatsCalculator.rawSample(dto, nowMillis)
                     ?.let { updatedBaselines[container.id] = it }
 
-                ThresholdEvaluator.evaluate(
-                    name = container.name,
-                    cpuPct = cpuPct,
-                    memUsedMib = StatsCalculator.memoryUsedMib(dto),
-                    threshold = threshold,
-                    state = state,
-                    nowEpochSec = now)
-                    .forEach { NotificationHelper.notify(applicationContext, it) }
+                if (threshold != null) {
+                    ThresholdEvaluator.evaluate(
+                        name = container.name,
+                        cpuPct = alertCpuPct,
+                        memUsedMib = memUsedMib,
+                        threshold = threshold,
+                        state = state,
+                        nowEpochSec = now)
+                        .forEach { NotificationHelper.notify(applicationContext, it) }
+                }
             }
 
-            // Drop containers no longer being watched, so removed thresholds and
-            // deleted containers cannot accumulate in prefs.
+            if (historySamples.isNotEmpty()) {
+                StatsHistoryStore.record(applicationContext, historySamples, now)
+            }
+
+            // Drop stopped/deleted containers so stale baselines cannot
+            // accumulate in prefs. Every running target remains eligible even
+            // when it has no alert threshold.
             updatedBaselines.keys.retainAll(sampledIds)
             MonitorStore.writeCpuBaselines(applicationContext, updatedBaselines)
 

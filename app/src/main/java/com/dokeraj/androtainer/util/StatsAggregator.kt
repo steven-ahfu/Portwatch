@@ -39,7 +39,8 @@ object StatsAggregator {
         val width = (newest - oldest + 1).toInt()
         val cpu = FloatArray(width)
         val mem = FloatArray(width)
-        val seen = BooleanArray(width)
+        val seenCpu = BooleanArray(width)
+        val seenMem = BooleanArray(width)
 
         for (series in present) {
             series.cpu.indices.forEach { i ->
@@ -51,11 +52,11 @@ object StatsAggregator {
                 val m = series.mem.getOrNull(i)
                 if (c != null && !c.isNaN()) {
                     cpu[at] += c
-                    seen[at] = true
+                    seenCpu[at] = true
                 }
                 if (m != null && !m.isNaN()) {
                     mem[at] += m
-                    seen[at] = true
+                    seenMem[at] = true
                 }
             }
         }
@@ -63,8 +64,8 @@ object StatsAggregator {
         // Slots where no container reported stay gaps rather than reading as a
         // stack that briefly dropped to zero.
         return StatsHistory(
-            cpu = cpu.mapIndexed { i, v -> if (seen[i]) v else Float.NaN },
-            mem = mem.mapIndexed { i, v -> if (seen[i]) v else Float.NaN },
+            cpu = cpu.mapIndexed { i, v -> if (seenCpu[i]) v else Float.NaN },
+            mem = mem.mapIndexed { i, v -> if (seenMem[i]) v else Float.NaN },
         )
     }
 }

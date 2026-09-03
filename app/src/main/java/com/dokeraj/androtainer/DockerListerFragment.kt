@@ -1,11 +1,13 @@
 package com.dokeraj.androtainer
 
+import android.animation.ValueAnimator
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.util.Linkify
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.PopupMenu
 import androidx.activity.addCallback
 import androidx.appcompat.app.ActionBarDrawerToggle
@@ -323,7 +325,7 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
             val sortField = ((activity as MainActiviy).application as GlobalApp)
                 .appSettings?.sortField
             if (sortField == KontainerSortField.CPU || sortField == KontainerSortField.MEMORY) {
-                submitFiltered(recyclerAdapter)
+                submitSortedAtTop(recyclerAdapter)
             }
         })
     }
@@ -623,12 +625,45 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
                 globActivity.setGlobalAppSettings(sortField = pickedField,
                     sortAscending = newAscending)
                 updateSortButtonLabel(globalVars, pickedField, newAscending)
-                submitFiltered(recyclerAdapter) {
-                    binding.recyclerView.scrollToPosition(0)
-                }
+                submitSortedAtTop(recyclerAdapter)
                 true
             }
             popup.show()
+        }
+    }
+
+    /**
+     * Live metric sorts describe "what is hottest now", so position zero is the
+     * stable viewport anchor. RecyclerView otherwise preserves the previously
+     * visible item's identity while DiffUtil moves it, which hides newly-hotter
+     * containers above the fold.
+     *
+     * The short opacity reveal is an M3 in-place transition. Item moves remain
+     * owned by RecyclerView; adding another spatial animation here would make a
+     * refresh fight the list animator.
+     */
+    private fun submitSortedAtTop(recyclerAdapter: DockerContainerAdapter) {
+        val previousOrder = recyclerAdapter.currentList.map(Kontainer::id)
+        val nextOrder = getFilteredList().map(Kontainer::id)
+        val orderChanged = previousOrder.isNotEmpty() && previousOrder != nextOrder
+
+        submitFiltered(recyclerAdapter) {
+            val recyclerView = _binding?.recyclerView ?: return@submitFiltered
+            (recyclerView.layoutManager as? LinearLayoutManager)
+                ?.scrollToPositionWithOffset(0, 0)
+
+            if (orderChanged && ValueAnimator.areAnimatorsEnabled()) {
+                recyclerView.animate().cancel()
+                recyclerView.alpha = 0f
+                recyclerView.animate()
+                    .alpha(1f)
+                    .setDuration(M3_LIST_REVEAL_DURATION_MS)
+                    .setInterpolator(AnimationUtils.loadInterpolator(
+                        recyclerView.context,
+                        com.google.android.material.R.interpolator
+                            .m3_sys_motion_easing_standard_decelerate))
+                    .start()
+            }
         }
     }
 
@@ -708,6 +743,9 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
     }
 
     private companion object {
+        /** M3 short-3: small, local content reveal. */
+        const val M3_LIST_REVEAL_DURATION_MS = 150L
+
         /**
          * Also the window CPU is averaged over, since each sweep measures
          * against the previous sweep's counters rather than the ~1s window the

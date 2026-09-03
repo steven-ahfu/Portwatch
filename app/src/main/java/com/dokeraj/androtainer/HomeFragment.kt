@@ -63,7 +63,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         binding.swUseApiKey.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                binding.lnLayUsrPwd.visibility = View.INVISIBLE
+                binding.lnLayUsrPwd.visibility = View.GONE
                 binding.conApiKey.visibility = View.VISIBLE
             } else {
                 binding.lnLayUsrPwd.visibility = View.VISIBLE
@@ -85,10 +85,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         globalVars.currentUser?.serverUrl?.let { binding.etUrl.setText(it) }
         globalVars.currentUser?.username?.let { binding.etUser.setText(it) }
         globalVars.currentUser?.pwd?.let { binding.etPass.setText(it) }
-        globalVars.currentUser?.isUsingApiKey?.let { useApi ->
-            binding.swUseApiKey.isChecked = useApi
-            globalVars.currentUser?.jwt?.let { binding.etApiKey.setText(it) }
-        }
+        binding.swUseApiKey.isChecked = globalVars.currentUser?.isUsingApiKey ?: true
+        globalVars.currentUser
+            ?.takeIf { it.isUsingApiKey }
+            ?.jwt
+            ?.let { binding.etApiKey.setText(it) }
 
 
         if (globActivity.hasJwt() && (globActivity.isJwtValid())) {

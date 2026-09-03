@@ -90,6 +90,17 @@
                     app:tint="?attr/colorPrimary"
                     tools:visibility="visible" />
 
+                <com.google.android.material.loadingindicator.LoadingIndicator
+                    android:id="@+id/liContainerBusy"
+                    style="@style/Widget.Material3.LoadingIndicator"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="@dimen/space_1"
+                    android:contentDescription="@string/container_action_in_progress"
+                    android:visibility="gone"
+                    app:indicatorSize="28dp"
+                    tools:visibility="visible" />
+
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/tvStateChip"
                     android:layout_width="wrap_content"

@@ -218,12 +218,14 @@
                         app:icon="@drawable/ic_pull_redeploy"
                         app:iconGravity="textStart" />
 
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                    <com.google.android.material.loadingindicator.LoadingIndicator
                         android:id="@+id/piStackRedeploy"
-                        android:layout_width="match_parent"
+                        style="@style/Widget.Material3.LoadingIndicator"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
                         android:layout_marginTop="@dimen/space_2"
-                        android:indeterminate="true"
+                        android:contentDescription="@string/stack_redeploy_in_progress"
                         android:visibility="gone"
                         tools:visibility="visible" />
                 </LinearLayout>
