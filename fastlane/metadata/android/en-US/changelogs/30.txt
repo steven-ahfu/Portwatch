@@ -1,0 +1,8 @@
+- New Portwatch icon, launcher icon and in-app logo
+- Log viewer restyled as a terminal: monospaced, colour-coded severities and
+  dimmed timestamps
+- Container cards now chart CPU and memory together
+- Trend charts scale to the container's own range instead of a fixed 0-100%
+- Container state now updates live through a start, stop or restart
+- Sign-in is API key only for now
+- Fixed the alert dialog drawing its suggestion over the field label

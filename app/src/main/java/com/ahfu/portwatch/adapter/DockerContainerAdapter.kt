@@ -129,11 +129,23 @@ class DockerContainerAdapter(
         // unreadable. Scale to the series peak with headroom instead, floored at
         // CHART_MIN_AXIS so an idle container still reads as flat rather than
         // having its noise amplified to full height.
-        val peak = series.cpu.filter { !it.isNaN() }.maxOrNull() ?: 0f
-        holder.chartView.setSeries(
-            series.cpu,
-            MaterialColors.getColor(holder.chartView, androidx.appcompat.R.attr.colorPrimary),
-            maxOf(peak * 1.25f, CHART_MIN_AXIS))
+        fun peak(values: List<Float>) = values.filter { !it.isNaN() }.maxOrNull() ?: 0f
+
+        // CPU and memory share the box on their own axes, in two colours: the
+        // pair is what tells you whether a busy container is working or leaking.
+        val plots = mutableListOf(
+            SparklineView.Series(
+                series.cpu,
+                MaterialColors.getColor(holder.chartView, androidx.appcompat.R.attr.colorPrimary),
+                maxOf(peak(series.cpu) * 1.25f, CHART_MIN_AXIS)))
+        if (series.hasMem) {
+            plots += SparklineView.Series(
+                series.mem,
+                MaterialColors.getColor(
+                    holder.chartView, com.google.android.material.R.attr.colorSecondary),
+                maxOf(peak(series.mem) * 1.25f, CHART_MIN_MEM_AXIS))
+        }
+        holder.chartView.setSeries(plots)
     }
 
     private fun bindAlert(holder: ContainerViewHolder, item: Kontainer) {
@@ -397,6 +409,9 @@ class DockerContainerAdapter(
          * 0.0% and still draws flat, so this does not manufacture activity.
          */
         private const val CHART_MIN_AXIS = 3f
+
+        /** Same idea as [CHART_MIN_AXIS], in MiB. */
+        private const val CHART_MIN_MEM_AXIS = 64f
         private const val MENU_START_STOP = 1
         private const val MENU_RESTART = 2
         private const val MENU_PAUSE = 3

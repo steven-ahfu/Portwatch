@@ -1,0 +1,21 @@
+Portwatch is an independent Android companion for self-hosted Portainer
+instances.
+
+Sign in with a Portainer API key, and save multiple servers and accounts. Browse, search, filter, and sort Docker containers; inspect ports,
+mounts, networks, health, restarts, and uptime; start, stop, restart, or delete
+containers; and follow container logs.
+
+Browse Portainer stacks and their member containers, inspect environment
+variables, published ports, and networks, start or stop a stack, and redeploy
+Git-backed or file-backed stacks.
+
+Monitor live CPU and memory use. Per-container thresholds can trigger local
+background notifications when resource use is high or a container becomes
+unhealthy.
+
+Portwatch connects directly to the Portainer server URL supplied by the user.
+It contains no ads or analytics. Saved credentials remain in the app's private
+storage. Plain HTTP is supported for home-lab servers; HTTPS is recommended on
+remote or untrusted networks.
+
+Portwatch is not affiliated with or endorsed by Portainer.

@@ -1,0 +1,6 @@
+- Renamed AndroTainer to Portwatch
+- Changed the package ID to com.ahfu.portwatch
+- Updated release packaging and source links for the new identity
+
+Because the package ID changed, Portwatch installs alongside older AndroTainer
+releases rather than updating them.

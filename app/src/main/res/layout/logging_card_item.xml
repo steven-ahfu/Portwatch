@@ -1,29 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content" android:layout_height="wrap_content">
+<!--
+  One terminal row.
 
-
-    <RelativeLayout
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:background="@color/md_theme_surfaceContainerHigh">
-        <TextView
-            android:id="@+id/tvLoggingItem"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/log"
-            android:layout_marginTop="1dp"
-            android:layout_marginBottom="2dp"
-            android:text="@string/log_template"/>
-
-        <View
-            android:id="@+id/dividerLogging"
-            android:layout_width="match_parent"
-            android:layout_height="0.5dp"
-            android:layout_below="@+id/tvLoggingItem"
-            android:backgroundTint="@color/md_theme_onSurfaceVariant"
-            android:backgroundTintMode="add"
-            android:background="?android:attr/listDivider" />
-
-    </RelativeLayout>
-</androidx.cardview.widget.CardView>
+  Previously a CardView wrapping a RelativeLayout with a hairline divider under
+  every line, which turned the log into a cramped table. A log reads as a
+  terminal: one monospaced line, generous leading, and nothing drawn between
+  rows.
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvLoggingItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/jetbrains_mono"
+    android:lineSpacingExtra="5sp"
+    android:paddingStart="@dimen/space_3"
+    android:paddingTop="@dimen/space_1"
+    android:paddingEnd="@dimen/space_3"
+    android:paddingBottom="@dimen/space_1"
+    android:textColor="@color/log"
+    android:textSize="12sp"
+    android:textIsSelectable="false" />

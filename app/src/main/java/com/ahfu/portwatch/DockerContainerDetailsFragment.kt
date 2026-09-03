@@ -1,6 +1,7 @@
 package com.ahfu.portwatch
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.util.Linkify
 import android.view.View
 import androidx.activity.addCallback
@@ -67,6 +68,12 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
     private var isActionInFlight: Boolean = false
     private var currentState: ContainerStateType = ContainerStateType.ERRORED
 
+    /** Poll inspect hard until this moment, so an action's transition is visible. */
+    private var actionWatchUntil: Long = 0L
+
+    /** When the poll loop should next hit the network; 0 means "right now". */
+    private var nextFetchAt: Long = 0L
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentDockerContainerDetailsBinding.bind(view)
 
@@ -121,8 +128,13 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (isActive) {
-                    fetchDetailExtras(model, globalVars, selectedContainer)
-                    delay(STATS_POLL_MS)
+                    val now = SystemClock.elapsedRealtime()
+                    if (now >= nextFetchAt) {
+                        fetchDetailExtras(model, globalVars, selectedContainer)
+                        nextFetchAt = now + if (now < actionWatchUntil)
+                            ACTION_POLL_MS else STATS_POLL_MS
+                    }
+                    delay(POLL_TICK_MS)
                 }
             }
         }
@@ -168,6 +180,10 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 /** page-triggered start/stop/restart/pause round-trips — do NOT pop */
                 is DataState.CardLoading -> {
                     isActionInFlight = true
+                    actionWatchUntil = SystemClock.elapsedRealtime() + ACTION_WATCH_MS
+                    // Fetch on the next tick rather than waiting out the
+                    // current interval, or the transition is over unseen.
+                    nextFetchAt = 0L
                     binding.liContainerAction.visibility = View.VISIBLE
                     setActionButtonsEnabled(false)
                 }
@@ -176,6 +192,15 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                     binding.liContainerAction.visibility = View.GONE
                     ds.data.firstOrNull { it.id == args.dContainer.id }?.let { updated ->
                         currentState = updated.state
+                        /**
+                         * The fact grid is otherwise rendered once, when the
+                         * page opens. Without re-rendering it here, STATE,
+                         * HEALTH, UPTIME and RESTARTS stay frozen at their
+                         * pre-action values after a start/stop/restart — the
+                         * container visibly restarts and the page still claims
+                         * it has been up for six days.
+                         */
+                        setContainerDetails(updated)
                     }
                     refreshActionButtons()
                 }
@@ -299,9 +324,15 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 binding.btnActionPause.isEnabled = false
             }
             else -> {
-                // transitioning / restarting / errored
-                binding.btnActionStartStop.text = getString(R.string.action_start)
-                binding.btnActionPause.text = getString(R.string.action_pause)
+                /**
+                 * transitioning / restarting / errored.
+                 *
+                 * The labels are deliberately left alone. A restarting
+                 * container is still running, so flipping "Stop" to "Start"
+                 * misreported the state, and because these buttons are
+                 * wrap_content inside a MaterialButtonGroup the shorter label
+                 * also resized the button and shuffled the whole row mid-tap.
+                 */
                 setActionButtonsEnabled(false)
             }
         }
@@ -317,6 +348,36 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
          * updates twice as often.
          */
         const val STATS_POLL_MS = 15_000L
+
+        /**
+         * While a start/stop/restart settles, 15s is far too slow to ever show
+         * the transition — a restart is over before the next poll lands. Inspect
+         * is the only live view of the container during that window, so it is
+         * polled hard for [ACTION_WATCH_MS] after an action and then falls back
+         * to the normal cadence.
+         */
+        const val ACTION_POLL_MS = 1_500L
+        const val ACTION_WATCH_MS = 20_000L
+
+        /**
+         * The loop wakes on this tick and consults [nextFetchAt] rather than
+         * sleeping for the whole interval: an action starting mid-wait can then
+         * pull the next poll forward instead of being ignored until a 15s
+         * delay() that is already in flight finally returns.
+         */
+        const val POLL_TICK_MS = 250L
+
+        /**
+         * Axis floors. Below these the chart is scaling to noise: a container
+         * drifting between 0.3% and 0.5% would otherwise be drawn as a mountain
+         * range. A genuinely idle container reports 0.0% and still draws flat,
+         * so this does not manufacture activity.
+         */
+        const val CPU_MIN_AXIS = 3f
+        const val MEM_MIN_AXIS = 64f
+
+        fun peakOf(values: List<Float>): Float =
+            values.filter { !it.isNaN() }.maxOrNull() ?: 0f
     }
 
     private fun fetchDetailExtras(
@@ -395,6 +456,33 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         binding.tvFactRestarts.text =
             inspect?.restartCount?.toString() ?: getString(R.string.fact_none)
 
+        /**
+         * The action round-trip reports success optimistically and never
+         * refetches the list, so without this the STATE field keeps showing
+         * whatever was true when the page opened. Inspect is polled through the
+         * transition, so its status is the live one.
+         */
+        inspect?.status?.let { live ->
+            binding.tvFactState.text = live
+            val settled = when (live.lowercase(getDefault())) {
+                "running" -> ContainerStateType.RUNNING
+                "exited", "dead" -> ContainerStateType.EXITED
+                "paused" -> ContainerStateType.PAUSED
+                "created" -> ContainerStateType.CREATED
+                "restarting" -> ContainerStateType.RESTARTING
+                else -> ContainerStateType.TRANSITIONING
+            }
+            if (settled != currentState) {
+                currentState = settled
+                refreshActionButtons()
+            }
+            // Nothing left to watch once it has settled.
+            if (settled != ContainerStateType.RESTARTING &&
+                settled != ContainerStateType.TRANSITIONING) {
+                actionWatchUntil = 0L
+            }
+        }
+
         latestStats = stats
         latestInspect = inspect
 
@@ -419,11 +507,19 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         // A chart with one sample is a blank band; hide it until there is a line.
         binding.sparkCpu.visibility = if (history.hasCpu) View.VISIBLE else View.GONE
         binding.sparkMem.visibility = if (history.hasMem) View.VISIBLE else View.GONE
+        /**
+         * A fixed 0-100 axis pinned every real container flat against the
+         * bottom edge: a service idling at 0.4% drew a straight line on the
+         * baseline under an inch of dead space. Scale to the series peak with
+         * headroom, floored so an idle container still reads as flat instead of
+         * having its noise amplified to full height.
+         */
         binding.sparkCpu.setSeries(history.cpu,
             MaterialColors.getColor(binding.sparkCpu, com.google.android.material.R.attr.colorTertiary),
-            100f)
+            maxOf(peakOf(history.cpu) * 1.25f, CPU_MIN_AXIS))
         binding.sparkMem.setSeries(history.mem,
-            MaterialColors.getColor(binding.sparkMem, com.google.android.material.R.attr.colorSecondary))
+            MaterialColors.getColor(binding.sparkMem, com.google.android.material.R.attr.colorSecondary),
+            maxOf(peakOf(history.mem) * 1.25f, MEM_MIN_AXIS))
         binding.tvStatsSpan.text =
             if (history.spanMinutes >= 2) getString(R.string.stats_span, history.spanMinutes)
             else getString(R.string.stats_span_short)

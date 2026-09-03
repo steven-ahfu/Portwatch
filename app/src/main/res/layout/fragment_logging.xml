@@ -42,12 +42,22 @@
     </com.google.android.material.appbar.MaterialToolbar>
 
 
-    <LinearLayout
+    <!--
+      A ChipGroup, not a weighted LinearLayout: layout_weight="1" stretched each
+      chip to a third of the screen, which read as three slabs rather than
+      chips. Sized to their content they match the container list's filter row.
+    -->
+    <com.google.android.material.chip.ChipGroup
         android:id="@+id/linearLayoutChips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/md_theme_surfaceContainerLowest"
-        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_3"
+        android:paddingTop="@dimen/space_2"
+        android:paddingEnd="@dimen/space_3"
+        android:paddingBottom="@dimen/space_2"
+        app:chipSpacingHorizontal="@dimen/space_2"
+        app:singleLine="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tbContainerLogging">
@@ -58,34 +68,22 @@
             style="@style/customChipStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_weight="1"
-            android:text="@string/auto_refresh"
-            android:textAlignment="center" />
+            android:text="@string/auto_refresh" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chpTimestamp"
             style="@style/customChipStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_weight="1"
-            android:text="@string/timestamp"
-            android:textAlignment="center" />
+            android:text="@string/timestamp" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chpLinesCount"
             style="@style/actionChipStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_weight="1"
-            android:text="@string/lines_1000"
-            android:textAlignment="center" />
-    </LinearLayout>
+            android:text="@string/lines_1000" />
+    </com.google.android.material.chip.ChipGroup>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/srlLogging"
@@ -106,7 +104,6 @@
                 android:layout_height="wrap_content"
                 android:padding="20dp"
                 tools:text="Error Message"
-                android:textAlignment="center"
                 android:textColor="@color/md_theme_errorContainer"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -123,9 +120,10 @@
                 android:id="@+id/rvLogging"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:paddingTop="3dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:background="?android:attr/colorBackground"
+                android:clipToPadding="false"
+                android:paddingTop="@dimen/space_2"
+                android:paddingBottom="@dimen/space_4"
                 tools:listitem="@layout/logging_card_item">
 
             </androidx.recyclerview.widget.RecyclerView>

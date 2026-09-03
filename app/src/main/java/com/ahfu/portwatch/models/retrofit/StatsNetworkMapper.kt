@@ -35,5 +35,6 @@ class StatsNetworkMapper @Inject constructor(
             oomKilled = entity.state?.oomKilled ?: false,
             exitCode = entity.state?.exitCode,
             restartCount = entity.restartCount ?: 0,
-            startedAt = entity.state?.startedAt)
+            startedAt = entity.state?.startedAt,
+            status = entity.state?.status)
 }

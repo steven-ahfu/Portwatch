@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.ahfu.portwatch.databinding.LoggingCardItemBinding
 import com.ahfu.portwatch.models.LogItem
+import com.ahfu.portwatch.util.LogLineStyler
 
 /**
  * Log lines.
@@ -20,12 +21,18 @@ import com.ahfu.portwatch.models.LogItem
  */
 class LoggingAdapter : ListAdapter<LogItem, LoggingAdapter.LoggingViewHolder>(DIFF) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LoggingViewHolder =
-        LoggingViewHolder(LoggingCardItemBinding.inflate(
+    /** Colors cost a resource lookup each, so they are resolved once. */
+    private var palette: LogLineStyler.Palette? = null
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LoggingViewHolder {
+        if (palette == null) palette = LogLineStyler.Palette(parent.context)
+        return LoggingViewHolder(LoggingCardItemBinding.inflate(
             LayoutInflater.from(parent.context), parent, false))
+    }
 
     override fun onBindViewHolder(holder: LoggingViewHolder, position: Int) {
-        holder.tvLogLine.text = getItem(position).logLine
+        val line = getItem(position).logLine
+        holder.tvLogLine.text = palette?.let { LogLineStyler.style(line, it) } ?: line
     }
 
     class LoggingViewHolder(val binding: LoggingCardItemBinding) :

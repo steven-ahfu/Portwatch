@@ -61,16 +61,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val globActivity: MainActiviy = (activity as MainActiviy?)!!
         val globalVars = (globActivity.application as GlobalApp)
 
-        binding.swUseApiKey.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                binding.lnLayUsrPwd.visibility = View.GONE
-                binding.conApiKey.visibility = View.VISIBLE
-            } else {
-                binding.lnLayUsrPwd.visibility = View.VISIBLE
-                binding.conApiKey.visibility = View.GONE
-            }
-        }
-
         val btnLoginState = BtnLogin(requireContext(), binding.lgnBtn)
 
         if (globActivity.getLogoutMsg() != null) {
@@ -83,9 +73,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
         globalVars.currentUser?.serverUrl?.let { binding.etUrl.setText(it) }
-        globalVars.currentUser?.username?.let { binding.etUser.setText(it) }
-        globalVars.currentUser?.pwd?.let { binding.etPass.setText(it) }
-        binding.swUseApiKey.isChecked = globalVars.currentUser?.isUsingApiKey ?: true
         globalVars.currentUser
             ?.takeIf { it.isUsingApiKey }
             ?.jwt
@@ -103,11 +90,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 authenticateApi(binding.etUrl.text.toString(),
                     binding.etApiKey.text.toString(),
                     btnLoginState)
-            } else
+            } else {
+                // Signing in with a username and password is no longer offered,
+                // but a credential saved before that still re-authenticates
+                // with the pair it stored.
+                val saved = globalVars.currentUser
                 authenticate(binding.etUrl.text.toString(),
-                    binding.etUser.text.toString(),
-                    binding.etPass.text.toString(),
+                    saved?.username.orEmpty(),
+                    saved?.pwd.orEmpty(),
                     btnLoginState)
+            }
         }
 
         view.setOnTouchListener { _, event ->
@@ -157,7 +149,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     errText,
                     R.color.md_theme_onError,
                     R.color.status_unhealthy)
-            } else if (binding.swUseApiKey.isChecked) {
+            } else {
                 val apiKey = binding.etApiKey.text.toString().trim()
                 if (apiKey.isEmpty()) {
                     onLoginError(btnLoginState, "API key cannot be empty!")
@@ -166,10 +158,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 authenticateApi(baseUrl,
                     apiKey,
                     btnLoginState)
-            } else {
-                authenticate(baseUrl,
-                    binding.etUser.text.toString(),
-                    binding.etPass.text.toString(), btnLoginState)
             }
         }
 

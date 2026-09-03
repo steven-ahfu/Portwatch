@@ -48,13 +48,22 @@ class ThresholdDialog(
             getString(R.string.alerts_cpu_helper, currentCpuPct, cpuSuggestion)
         else getString(R.string.alerts_cpu_helper_nostats, cpuSuggestion)
         binding.tilCpu.isHelperTextEnabled = true
-        binding.etCpuThreshold.hint = cpuSuggestion.toString()
+        /**
+         * placeholderText, not a hint on the EditText.
+         *
+         * TextInputLayout owns its child's hint to drive the floating label, so
+         * assigning one to the child drew the suggestion straight through the
+         * label - "Memory limit" prefilled with 1152 rendered as "M52nory
+         * limit". A placeholder shows inside the box only while it is empty,
+         * which is what this was for.
+         */
+        binding.tilCpu.placeholderText = cpuSuggestion.toString()
 
         binding.tilMem.helperText = if (currentMemMib != null && memSuggestion != null)
             getString(R.string.alerts_mem_helper, currentMemMib, memSuggestion)
         else getString(R.string.alerts_mem_helper_nostats)
         binding.tilMem.isHelperTextEnabled = true
-        memSuggestion?.let { binding.etMemThreshold.hint = it.toString() }
+        memSuggestion?.let { binding.tilMem.placeholderText = it.toString() }
 
         val currentInterval = globalVars.appSettings?.monitorIntervalMinutes ?: 15
         binding.actvMonitorInterval.setText(

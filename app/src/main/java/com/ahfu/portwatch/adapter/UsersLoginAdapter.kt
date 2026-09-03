@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.appcompat.widget.SwitchCompat
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.RecyclerView
@@ -44,23 +43,18 @@ class UsersLoginAdapter(
 
         holder.cardLayout.setOnClickListener {
             val etUrl: TextView = homeView.findViewById(R.id.etUrl)
-            val etUser: TextView = homeView.findViewById(R.id.etUser)
-            val etPass: TextView = homeView.findViewById(R.id.etPass)
-            val switchApiKey: SwitchCompat = homeView.findViewById(R.id.swUseApiKey)
             val etApiKey: TextView = homeView.findViewById(R.id.etApiKey)
 
             etUrl.text = currentItem.serverUrl
 
             if (currentItem.isUsingApiKey) {
-                switchApiKey.isChecked = true
                 etApiKey.text = currentItem.jwt
+                mainActiviy.showGenericSnack(context,homeView,"Loaded `${currentItem.username}` credentials!", R.color.md_theme_primary, R.color.md_theme_surfaceContainer)
             } else {
-                switchApiKey.isChecked = false
-                etUser.text = currentItem.username
-                etPass.text = currentItem.pwd
+                // Signing in with a username and password is currently
+                // disabled, so there is no field to load this one into.
+                mainActiviy.showGenericSnack(context,homeView,"`${currentItem.username}` signs in with a password — only API keys are supported right now.", R.color.md_theme_onError, R.color.status_unhealthy)
             }
-
-            mainActiviy.showGenericSnack(context,homeView,"Loaded `${currentItem.username}` credentials!", R.color.md_theme_primary, R.color.md_theme_surfaceContainer)
             usersDrawerLayout.close()
         }
     }

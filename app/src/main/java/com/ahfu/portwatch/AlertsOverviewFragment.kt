@@ -100,7 +100,8 @@ class AlertsOverviewFragment : Fragment(R.layout.fragment_alerts_overview) {
                     key = "test",
                     title = getString(R.string.alerts_test_title),
                     message = getString(R.string.alerts_test_body)),
-                NotificationHelper.CHANNEL_STATE)
+                NotificationHelper.CHANNEL_STATE,
+                R.color.pw_foam)
             act.showGenericSnack(requireContext(), requireView(),
                 getString(R.string.alerts_test_sent),
                 R.color.md_theme_onError, R.color.status_running)

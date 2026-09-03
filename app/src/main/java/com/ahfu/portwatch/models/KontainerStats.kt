@@ -28,4 +28,12 @@ data class KontainerInspectInfo(
     val exitCode: Int?,
     val restartCount: Int,
     val startedAt: String?,
+    /**
+     * The daemon's own `State.Status` — "running", "restarting", "exited"…
+     *
+     * The container list is only refetched when the list screen asks for it, so
+     * during a start/stop/restart this is the only live view of what the
+     * container is actually doing.
+     */
+    val status: String? = null,
 )

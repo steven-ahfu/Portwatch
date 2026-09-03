@@ -117,13 +117,6 @@
                         android:layout_height="wrap_content"
                         android:text="@string/action_pause" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnActionLogs"
-                        style="@style/Widget.Material3Expressive.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/action_logs" />
-
                     <!--
                       Icon only: the word "Alerts" cost more width than it earned,
                       and on a small screen it was pushing the row off the edge.
@@ -549,6 +542,21 @@
                         tools:text="/srv/immich/upload → /usr/src/app/upload" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!--
+              Logs lives at the bottom rather than in the action row: it
+              navigates away instead of acting on the container, so grouping it
+              with start/stop/restart invited mis-taps.
+            -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnActionLogs"
+                style="@style/Widget.Material3Expressive.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_3"
+                android:layout_marginTop="@dimen/space_3"
+                android:layout_marginEnd="@dimen/space_3"
+                android:text="@string/action_logs" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
