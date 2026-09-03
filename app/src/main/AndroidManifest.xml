@@ -14,7 +14,7 @@
         android:usesCleartextTraffic="true"
         android:roundIcon="@mipmap/launcher_icon_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AndroTainer">
+        android:theme="@style/Theme.Portwatch">
         <activity android:name=".MainActiviy" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

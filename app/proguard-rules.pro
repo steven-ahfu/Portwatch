@@ -21,8 +21,8 @@
 #-renamesourcefileattribute SourceFile
 # Gson uses reflection on model classes; release builds minify with R8.
 # Keep all network DTO fields so JSON (de)serialization survives minification.
--keep class com.dokeraj.androtainer.models.retrofit.** { <fields>; }
--keep class com.dokeraj.androtainer.models.** { <fields>; }
+-keep class com.ahfu.portwatch.models.retrofit.** { <fields>; }
+-keep class com.ahfu.portwatch.models.** { <fields>; }
 -keepattributes Signature
 -keepattributes *Annotation*
 
@@ -32,10 +32,10 @@
 # to a plain ArrayList, and the response fails to cast. Listed per package rather
 # than per class: naming them one at a time is how PStacksResponse was missed and
 # the stack list came back empty on every release build.
--keepclassmembers class com.dokeraj.androtainer.models.retrofit.** {
+-keepclassmembers class com.ahfu.portwatch.models.retrofit.** {
     <init>();
 }
--keepclassmembers class com.dokeraj.androtainer.models.logos.** {
+-keepclassmembers class com.ahfu.portwatch.models.logos.** {
     <init>();
 }
 

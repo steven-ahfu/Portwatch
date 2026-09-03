@@ -89,7 +89,7 @@ jobs:
       - name: Verify APK output
         run: |
           shopt -s nullglob
-          apks=(builds/AndroTainer_v*-${{ inputs.build_type }}.apk)
+          apks=(builds/Portwatch_v*-${{ inputs.build_type }}.apk)
           if [ "${#apks[@]}" -ne 1 ]; then
             echo "::error::Expected exactly one ${{ inputs.build_type }} APK, found ${#apks[@]}."
             find builds app/build/outputs/apk -maxdepth 3 -type f -name '*.apk' -print || true
@@ -108,8 +108,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AndroTainer-${{ inputs.build_type }}-apk
-          path: builds/AndroTainer_v*-${{ inputs.build_type }}.apk
+          name: Portwatch-${{ inputs.build_type }}-apk
+          path: builds/Portwatch_v*-${{ inputs.build_type }}.apk
           if-no-files-found: error
 
       - name: Clean up keystore

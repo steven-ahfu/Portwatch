@@ -11,7 +11,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardStack"
-    style="@style/Widget.AndroTainer.CardView"
+    style="@style/Widget.Portwatch.CardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/screen_margin_horizontal"
@@ -28,7 +28,7 @@
           Aggregated stack trend, painted behind the row. Same treatment as the
           container card: first child, bottom-anchored, heavily transparent.
         -->
-        <com.dokeraj.androtainer.view.SparklineView
+        <com.ahfu.portwatch.view.SparklineView
             android:id="@+id/sparkStack"
             android:layout_width="match_parent"
             android:layout_height="@dimen/card_chart_height"
@@ -85,7 +85,7 @@
                     android:backgroundTint="?attr/colorSurfaceContainerHighest"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="1dp"
-                    android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                    android:textAppearance="@style/TextAppearance.Portwatch.MonoLabel"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="gone"
                     tools:text="git"
@@ -143,7 +143,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                android:textAppearance="@style/TextAppearance.Portwatch.MonoLabel"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone"
                 tools:text=":2283  ·  :5432"

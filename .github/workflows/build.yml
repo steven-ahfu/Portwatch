@@ -39,8 +39,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AndroTainer-debug-apk
-          path: builds/AndroTainer_v*-debug.apk
+          name: Portwatch-debug-apk
+          path: builds/Portwatch_v*-debug.apk
           if-no-files-found: error
 
       - name: Create Release
@@ -55,7 +55,7 @@ jobs:
           # releases only, offers the signed versioned build instead of this
           # rolling debug one.
           prerelease: true
-          artifacts: builds/AndroTainer_v*-debug.apk
+          artifacts: builds/Portwatch_v*-debug.apk
           token: ${{ secrets.GITHUB_TOKEN }}
           allowUpdates: true
           replacesArtifacts: true

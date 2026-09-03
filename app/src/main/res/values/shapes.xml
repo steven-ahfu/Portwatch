@@ -9,48 +9,48 @@
       cards 12dp .. sheets/dialogs 28dp .. chips/FAB full .. text fields 8dp
 -->
 <resources>
-    <style name="ShapeAppearance.AndroTainer.ExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
+    <style name="ShapeAppearance.Portwatch.ExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">4dp</item>
     </style>
 
-    <style name="ShapeAppearance.AndroTainer.Small" parent="ShapeAppearance.Material3.Corner.Small">
+    <style name="ShapeAppearance.Portwatch.Small" parent="ShapeAppearance.Material3.Corner.Small">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>
     </style>
 
-    <style name="ShapeAppearance.AndroTainer.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+    <style name="ShapeAppearance.Portwatch.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">12dp</item>
     </style>
 
-    <style name="ShapeAppearance.AndroTainer.Large" parent="ShapeAppearance.Material3.Corner.Large">
+    <style name="ShapeAppearance.Portwatch.Large" parent="ShapeAppearance.Material3.Corner.Large">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
     </style>
 
-    <style name="ShapeAppearance.AndroTainer.LargeIncreased" parent="ShapeAppearance.Material3.Corner.Large">
+    <style name="ShapeAppearance.Portwatch.LargeIncreased" parent="ShapeAppearance.Material3.Corner.Large">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">20dp</item>
     </style>
 
-    <style name="ShapeAppearance.AndroTainer.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+    <style name="ShapeAppearance.Portwatch.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
     </style>
 
-    <style name="ShapeAppearance.AndroTainer.ExtraLargeIncreased" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+    <style name="ShapeAppearance.Portwatch.ExtraLargeIncreased" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">32dp</item>
     </style>
 
-    <style name="ShapeAppearance.AndroTainer.ExtraExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+    <style name="ShapeAppearance.Portwatch.ExtraExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">48dp</item>
     </style>
 
     <!-- Chips, FAB, pill buttons only. Not a default for cards or inputs. -->
-    <style name="ShapeAppearance.AndroTainer.Full" parent="ShapeAppearance.Material3.Corner.Full">
+    <style name="ShapeAppearance.Portwatch.Full" parent="ShapeAppearance.Material3.Corner.Full">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>

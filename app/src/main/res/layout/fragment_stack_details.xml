@@ -35,7 +35,7 @@
             android:orientation="vertical">
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/screen_margin_horizontal"
@@ -60,12 +60,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/stack_fact_state" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvStackFactState"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="5 of 5 running" />
                         </LinearLayout>
 
@@ -76,12 +76,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/stack_fact_type" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvStackFactType"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="compose · active" />
                         </LinearLayout>
                     </LinearLayout>
@@ -94,7 +94,7 @@
                         android:orientation="vertical">
 
                         <com.google.android.material.textview.MaterialTextView
-                            style="@style/AndroTainer.FactLabel"
+                            style="@style/Portwatch.FactLabel"
                             android:text="@string/stack_fact_repo" />
 
                         <com.google.android.material.textview.MaterialTextView
@@ -103,7 +103,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/jetbrains_mono"
-                            android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                            android:textAppearance="@style/TextAppearance.Portwatch.Mono"
                             android:textColor="?attr/colorOnSurface"
                             tools:text="github.com/me/homelab · main" />
                     </LinearLayout>
@@ -122,12 +122,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/stack_fact_updated" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvStackFactUpdated"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="3d ago" />
                         </LinearLayout>
 
@@ -138,18 +138,18 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/stack_fact_env" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvStackFactEnv"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="12 variables" />
                         </LinearLayout>
                     </LinearLayout>
 
                     <com.google.android.material.textview.MaterialTextView
-                        style="@style/AndroTainer.FactLabel"
+                        style="@style/Portwatch.FactLabel"
                         android:layout_marginTop="@dimen/space_4"
                         android:text="@string/stack_fact_networks" />
 
@@ -159,12 +159,12 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:fontFamily="@font/jetbrains_mono"
-                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textAppearance="@style/TextAppearance.Portwatch.Mono"
                         android:textColor="?attr/colorOnSurface"
                         tools:text="immich_default" />
 
                     <com.google.android.material.textview.MaterialTextView
-                        style="@style/AndroTainer.FactLabel"
+                        style="@style/Portwatch.FactLabel"
                         android:layout_marginTop="@dimen/space_4"
                         android:text="@string/stack_fact_ports" />
 
@@ -174,7 +174,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:fontFamily="@font/jetbrains_mono"
-                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textAppearance="@style/TextAppearance.Portwatch.Mono"
                         android:textColor="?attr/colorOnSurface"
                         tools:text=":2283  ·  :5432" />
 

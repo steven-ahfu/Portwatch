@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  AndroTainer theme.
+  Portwatch theme.
 
   Dark-only by design. The app previously used a DayNight parent, but
   values-night/themes.xml was a verbatim duplicate and there was no night
@@ -13,7 +13,7 @@
 -->
 <resources>
 
-    <style name="Theme.AndroTainer" parent="Theme.Material3Expressive.Dark.NoActionBar.FocusRings">
+    <style name="Theme.Portwatch" parent="Theme.Material3Expressive.Dark.NoActionBar.FocusRings">
 
         <!-- ===== Typeface ===== -->
         <item name="android:fontFamily">@font/app_font</item>
@@ -80,50 +80,50 @@
         <item name="android:windowLightNavigationBar">false</item>
 
         <!-- ===== Shape scale ===== -->
-        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.AndroTainer.ExtraSmall</item>
-        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.AndroTainer.Small</item>
-        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.AndroTainer.Medium</item>
-        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.AndroTainer.Large</item>
-        <item name="shapeAppearanceCornerLargeIncreased">@style/ShapeAppearance.AndroTainer.LargeIncreased</item>
-        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.AndroTainer.ExtraLarge</item>
-        <item name="shapeAppearanceCornerExtraLargeIncreased">@style/ShapeAppearance.AndroTainer.ExtraLargeIncreased</item>
-        <item name="shapeAppearanceCornerExtraExtraLarge">@style/ShapeAppearance.AndroTainer.ExtraExtraLarge</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Portwatch.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Portwatch.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Portwatch.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Portwatch.Large</item>
+        <item name="shapeAppearanceCornerLargeIncreased">@style/ShapeAppearance.Portwatch.LargeIncreased</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Portwatch.ExtraLarge</item>
+        <item name="shapeAppearanceCornerExtraLargeIncreased">@style/ShapeAppearance.Portwatch.ExtraLargeIncreased</item>
+        <item name="shapeAppearanceCornerExtraExtraLarge">@style/ShapeAppearance.Portwatch.ExtraExtraLarge</item>
 
         <!-- ===== Type scale ===== -->
-        <item name="textAppearanceDisplayLarge">@style/TextAppearance.AndroTainer.DisplayLarge</item>
-        <item name="textAppearanceDisplayMedium">@style/TextAppearance.AndroTainer.DisplayMedium</item>
-        <item name="textAppearanceDisplaySmall">@style/TextAppearance.AndroTainer.DisplaySmall</item>
-        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.AndroTainer.HeadlineLarge</item>
-        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.AndroTainer.HeadlineMedium</item>
-        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.AndroTainer.HeadlineSmall</item>
-        <item name="textAppearanceHeadlineSmallEmphasized">@style/TextAppearance.AndroTainer.HeadlineSmallEmphasized</item>
-        <item name="textAppearanceTitleLarge">@style/TextAppearance.AndroTainer.TitleLarge</item>
-        <item name="textAppearanceTitleLargeEmphasized">@style/TextAppearance.AndroTainer.TitleLargeEmphasized</item>
-        <item name="textAppearanceTitleMedium">@style/TextAppearance.AndroTainer.TitleMedium</item>
-        <item name="textAppearanceTitleMediumEmphasized">@style/TextAppearance.AndroTainer.TitleMediumEmphasized</item>
-        <item name="textAppearanceTitleSmall">@style/TextAppearance.AndroTainer.TitleSmall</item>
-        <item name="textAppearanceBodyLarge">@style/TextAppearance.AndroTainer.BodyLarge</item>
-        <item name="textAppearanceBodyMedium">@style/TextAppearance.AndroTainer.BodyMedium</item>
-        <item name="textAppearanceBodySmall">@style/TextAppearance.AndroTainer.BodySmall</item>
-        <item name="textAppearanceLabelLarge">@style/TextAppearance.AndroTainer.LabelLarge</item>
-        <item name="textAppearanceLabelLargeEmphasized">@style/TextAppearance.AndroTainer.LabelLargeEmphasized</item>
-        <item name="textAppearanceLabelMedium">@style/TextAppearance.AndroTainer.LabelMedium</item>
-        <item name="textAppearanceLabelSmall">@style/TextAppearance.AndroTainer.LabelSmall</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Portwatch.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Portwatch.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Portwatch.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Portwatch.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Portwatch.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Portwatch.HeadlineSmall</item>
+        <item name="textAppearanceHeadlineSmallEmphasized">@style/TextAppearance.Portwatch.HeadlineSmallEmphasized</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Portwatch.TitleLarge</item>
+        <item name="textAppearanceTitleLargeEmphasized">@style/TextAppearance.Portwatch.TitleLargeEmphasized</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Portwatch.TitleMedium</item>
+        <item name="textAppearanceTitleMediumEmphasized">@style/TextAppearance.Portwatch.TitleMediumEmphasized</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Portwatch.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Portwatch.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Portwatch.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Portwatch.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Portwatch.LabelLarge</item>
+        <item name="textAppearanceLabelLargeEmphasized">@style/TextAppearance.Portwatch.LabelLargeEmphasized</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Portwatch.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Portwatch.LabelSmall</item>
 
         <!-- ===== Component defaults ===== -->
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AndroTainer.Dialog</item>
-        <item name="materialCardViewStyle">@style/Widget.AndroTainer.CardView</item>
-        <item name="android:popupMenuStyle">@style/Widget.AndroTainer.PopupMenu</item>
-        <item name="snackbarStyle">@style/Widget.AndroTainer.Snackbar</item>
-        <item name="snackbarTextViewStyle">@style/Widget.AndroTainer.Snackbar.TextView</item>
-        <item name="snackbarButtonStyle">@style/Widget.AndroTainer.Snackbar.Button</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Portwatch.Dialog</item>
+        <item name="materialCardViewStyle">@style/Widget.Portwatch.CardView</item>
+        <item name="android:popupMenuStyle">@style/Widget.Portwatch.PopupMenu</item>
+        <item name="snackbarStyle">@style/Widget.Portwatch.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Portwatch.Snackbar.TextView</item>
+        <item name="snackbarButtonStyle">@style/Widget.Portwatch.Snackbar.Button</item>
     </style>
 
     <!--
       Contrast overlays, applied at runtime from UiModeManager.getContrast()
       on API 34+. See MainActiviy.applyContrastOverlay().
     -->
-    <style name="ThemeOverlay.AndroTainer.MediumContrast" parent="">
+    <style name="ThemeOverlay.Portwatch.MediumContrast" parent="">
         <item name="colorPrimary">@color/md_theme_medium_primary</item>
         <item name="colorOnPrimary">@color/md_theme_medium_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_medium_primaryContainer</item>
@@ -142,7 +142,7 @@
         <item name="colorOutlineVariant">@color/md_theme_medium_outlineVariant</item>
     </style>
 
-    <style name="ThemeOverlay.AndroTainer.HighContrast" parent="">
+    <style name="ThemeOverlay.Portwatch.HighContrast" parent="">
         <item name="colorPrimary">@color/md_theme_high_primary</item>
         <item name="colorOnPrimary">@color/md_theme_high_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_high_primaryContainer</item>
@@ -165,38 +165,38 @@
       Dialogs sit at the extra-large shape token (28dp), which is the M3 value
       and noticeably rounder than the stock inherited corner.
     -->
-    <style name="ThemeOverlay.AndroTainer.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="shapeAppearance">@style/ShapeAppearance.AndroTainer.ExtraLarge</item>
+    <style name="ThemeOverlay.Portwatch.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearance">@style/ShapeAppearance.Portwatch.ExtraLarge</item>
         <item name="dialogCornerRadius">28dp</item>
         <item name="android:backgroundDimAmount">0.5</item>
-        <item name="materialAlertDialogTitleTextStyle">@style/AndroTainer.Dialog.Title</item>
-        <item name="materialAlertDialogBodyTextStyle">@style/AndroTainer.Dialog.Body</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Portwatch.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Portwatch.Dialog.Body</item>
     </style>
 
-    <style name="AndroTainer.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.HeadlineSmallEmphasized</item>
+    <style name="Portwatch.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.HeadlineSmallEmphasized</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="AndroTainer.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.BodyMedium</item>
+    <style name="Portwatch.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.BodyMedium</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <!-- Two-column fact grid on the details screen. -->
-    <style name="AndroTainer.FactLabel" parent="">
+    <style name="Portwatch.FactLabel" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.LabelSmall</item>
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.LabelSmall</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textAllCaps">true</item>
     </style>
 
-    <style name="AndroTainer.FactValue" parent="">
+    <style name="Portwatch.FactValue" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.BodyMedium</item>
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.BodyMedium</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:paddingEnd">@dimen/space_2</item>
     </style>
@@ -208,14 +208,14 @@
       stroke and no shadow: the old outlined-card-on-flat-background look is
       what made every list read as one grey mass.
     -->
-    <style name="Widget.AndroTainer.CardView" parent="Widget.Material3.CardView.Filled">
+    <style name="Widget.Portwatch.CardView" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
         <item name="cardElevation">@dimen/elevation_level0</item>
         <item name="cardCornerRadius">12dp</item>
         <item name="strokeWidth">0dp</item>
     </style>
 
-    <style name="Widget.AndroTainer.CardView.Interactive">
+    <style name="Widget.Portwatch.CardView.Interactive">
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="rippleColor">?attr/colorOnSurface</item>
@@ -224,20 +224,20 @@
     <style name="customChipStyle" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_background</item>
         <item name="android:textColor">@color/chip_text_colors</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.AndroTainer.Small</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Portwatch.Small</item>
     </style>
 
     <style name="actionChipStyle" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_action_background</item>
         <item name="android:textColor">@color/chip_action_text_colors</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.AndroTainer.Small</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Portwatch.Small</item>
     </style>
 
     <style name="kontainerFilterChipStyle" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_background</item>
         <item name="android:textColor">@color/chip_text_colors</item>
         <item name="checkedIconTint">?attr/colorOnSecondaryContainer</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.AndroTainer.Small</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Portwatch.Small</item>
     </style>
 
     <style name="kontainerSummaryCardStyle" parent="Widget.Material3.CardView.Filled">
@@ -249,7 +249,7 @@
 
     <!-- Compact dropdown-style filter button for the container list header. -->
     <style name="kontainerFilterButtonStyle" parent="Widget.Material3Expressive.Button.TonalButton">
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.LabelLarge</item>
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.LabelLarge</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:minHeight">40dp</item>
         <item name="android:minWidth">0dp</item>
@@ -266,7 +266,7 @@
     </style>
 
     <style name="kontainerSortButtonStyle" parent="Widget.Material3Expressive.Button.TextButton">
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.LabelLarge</item>
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.LabelLarge</item>
         <item name="iconTint">?attr/colorPrimary</item>
     </style>
 
@@ -279,22 +279,22 @@
     </style>
 
     <!-- Destructive actions use the error role family, never a red literal. -->
-    <style name="Widget.AndroTainer.Button.Destructive" parent="Widget.Material3Expressive.Button.TonalButton">
+    <style name="Widget.Portwatch.Button.Destructive" parent="Widget.Material3Expressive.Button.TonalButton">
         <item name="backgroundTint">?attr/colorErrorContainer</item>
         <item name="android:textColor">?attr/colorOnErrorContainer</item>
         <item name="iconTint">?attr/colorOnErrorContainer</item>
     </style>
 
-    <style name="ThemeOverlay.AndroTainer.PopupMenu" parent="ThemeOverlay.Material3">
+    <style name="ThemeOverlay.Portwatch.PopupMenu" parent="ThemeOverlay.Material3">
         <item name="colorSurface">@color/md_theme_surfaceContainerHigh</item>
         <item name="colorSurfaceContainer">@color/md_theme_surfaceContainerHigh</item>
         <item name="colorOnSurface">@color/md_theme_onSurface</item>
         <item name="android:textColorPrimary">@color/md_theme_onSurface</item>
         <item name="android:itemBackground">@android:color/transparent</item>
-        <item name="android:popupMenuStyle">@style/Widget.AndroTainer.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.Portwatch.PopupMenu</item>
     </style>
 
-    <style name="Widget.AndroTainer.PopupMenu" parent="Widget.Material3.PopupMenu">
+    <style name="Widget.Portwatch.PopupMenu" parent="Widget.Material3.PopupMenu">
         <item name="android:popupBackground">@drawable/bg_popup_menu</item>
         <item name="android:popupElevation">@dimen/elevation_level2</item>
     </style>
@@ -305,18 +305,18 @@
       the window. The colour is set per message in MainActiviy.showGenericSnack -
       it encodes the outcome - so it is deliberately not pinned here.
     -->
-    <style name="Widget.AndroTainer.Snackbar" parent="Widget.Material3.Snackbar">
-        <item name="shapeAppearance">@style/ShapeAppearance.AndroTainer.Large</item>
+    <style name="Widget.Portwatch.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/ShapeAppearance.Portwatch.Large</item>
         <item name="android:layout_margin">@dimen/space_3</item>
         <item name="elevation">@dimen/elevation_level3</item>
         <item name="animationMode">fade</item>
     </style>
 
-    <style name="Widget.AndroTainer.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.BodyMedium</item>
+    <style name="Widget.Portwatch.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.BodyMedium</item>
     </style>
 
-    <style name="Widget.AndroTainer.Snackbar.Button" parent="Widget.Material3Expressive.Button.TextButton.Snackbar">
-        <item name="android:textAppearance">@style/TextAppearance.AndroTainer.LabelLargeEmphasized</item>
+    <style name="Widget.Portwatch.Snackbar.Button" parent="Widget.Material3Expressive.Button.TextButton.Snackbar">
+        <item name="android:textAppearance">@style/TextAppearance.Portwatch.LabelLargeEmphasized</item>
     </style>
 </resources>

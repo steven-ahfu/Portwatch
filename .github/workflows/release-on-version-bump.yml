@@ -161,7 +161,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          apks=(builds/AndroTainer_v*-release.apk)
+          apks=(builds/Portwatch_v*-release.apk)
           if [ "${#apks[@]}" -ne 1 ]; then
             echo "::error::Expected exactly one release APK, found ${#apks[@]}."
             find builds app/build/outputs/apk -maxdepth 3 -type f -name '*.apk' -print || true
@@ -169,7 +169,7 @@ jobs:
           fi
 
           apk="${apks[0]}"
-          expected="builds/AndroTainer_v${{ needs.check.outputs.version }}-release.apk"
+          expected="builds/Portwatch_v${{ needs.check.outputs.version }}-release.apk"
           if [ "$apk" != "$expected" ]; then
             echo "::error::APK name $apk does not match versionName ($expected)."
             exit 1
@@ -189,7 +189,7 @@ jobs:
           tag: v${{ needs.check.outputs.version }}
           name: v${{ needs.check.outputs.version }}
           commit: ${{ github.sha }}
-          artifacts: builds/AndroTainer_v*-release.apk
+          artifacts: builds/Portwatch_v*-release.apk
           generateReleaseNotes: true
           makeLatest: true
           prerelease: false

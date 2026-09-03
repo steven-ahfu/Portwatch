@@ -40,11 +40,11 @@ if (fontFamily.equals("Sohne", ignoreCase = true) && !useSohneFont) {
 }
 
 android {
-    namespace = "com.dokeraj.androtainer"
+    namespace = "com.ahfu.portwatch"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "org.thayyil.androtainer"
+        applicationId = "com.ahfu.portwatch"
         minSdk = 29
         targetSdk = 36
         versionCode = 29
@@ -97,9 +97,9 @@ android {
 
 // AGP derives APK filenames (including Android Studio's Generate Signed APK
 // export) from Gradle's archive base name. Keep the app name and version in
-// that base so every producer emits AndroTainer_vX.Y.Z-<buildType>.apk.
+// that base so every producer emits Portwatch_vX.Y.Z-<buildType>.apk.
 base {
-    archivesName.set("AndroTainer_v${android.defaultConfig.versionName}")
+    archivesName.set("Portwatch_v${android.defaultConfig.versionName}")
 }
 
 androidComponents {
@@ -119,12 +119,12 @@ androidComponents {
             inputs.property("apkVersionName", versionName)
             doFirst {
                 outputDirectoryFile.listFiles()
-                    ?.filter { apk -> apk.name.startsWith("AndroTainer_v") && apk.name.endsWith(staleApkSuffix) }
+                    ?.filter { apk -> apk.name.startsWith("Portwatch_v") && apk.name.endsWith(staleApkSuffix) }
                     ?.forEach { apk -> apk.delete() }
             }
             from(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK)) {
                 include("*.apk")
-                rename { "AndroTainer_v${versionName.get()}-${buildType}.apk" }
+                rename { "Portwatch_v${versionName.get()}-${buildType}.apk" }
             }
             into(outputDirectory)
         }

@@ -157,7 +157,7 @@
             <!-- ===================== Live stats ===================== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardContainerStats"
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_4">
@@ -223,7 +223,7 @@
                             tools:text="9.6%" />
                     </LinearLayout>
 
-                    <com.dokeraj.androtainer.view.SparklineView
+                    <com.ahfu.portwatch.view.SparklineView
                         android:id="@+id/sparkCpu"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/sparkline_height"
@@ -256,7 +256,7 @@
                             tools:text="2412 MiB" />
                     </LinearLayout>
 
-                    <com.dokeraj.androtainer.view.SparklineView
+                    <com.ahfu.portwatch.view.SparklineView
                         android:id="@+id/sparkMem"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/sparkline_height"
@@ -276,7 +276,7 @@
 
             <!-- ===================== Facts (2 columns) ===================== -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_2">
@@ -300,12 +300,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_state" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactState"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="running" />
                         </LinearLayout>
 
@@ -316,12 +316,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_health" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactHealth"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="healthy" />
                         </LinearLayout>
                     </LinearLayout>
@@ -340,12 +340,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_uptime" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactUptime"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="Up 5 hours" />
                         </LinearLayout>
 
@@ -356,12 +356,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_restarts" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactRestarts"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="0" />
                         </LinearLayout>
                     </LinearLayout>
@@ -380,12 +380,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_network" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactNetwork"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="bridge" />
                         </LinearLayout>
 
@@ -396,12 +396,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_stack" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactStack"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="immich" />
                         </LinearLayout>
                     </LinearLayout>
@@ -420,12 +420,12 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_created" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactCreated"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 tools:text="2026-06-14" />
                         </LinearLayout>
 
@@ -436,14 +436,14 @@
                             android:orientation="vertical">
 
                             <com.google.android.material.textview.MaterialTextView
-                                style="@style/AndroTainer.FactLabel"
+                                style="@style/Portwatch.FactLabel"
                                 android:text="@string/fact_id" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/tvFactId"
-                                style="@style/AndroTainer.FactValue"
+                                style="@style/Portwatch.FactValue"
                                 android:fontFamily="@font/jetbrains_mono"
-                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textAppearance="@style/TextAppearance.Portwatch.Mono"
                                 tools:text="e0f18c2ab97d" />
                         </LinearLayout>
                     </LinearLayout>
@@ -452,7 +452,7 @@
 
             <!-- ===================== Image ===================== -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_2">
@@ -464,7 +464,7 @@
                     android:padding="@dimen/card_padding">
 
                     <com.google.android.material.textview.MaterialTextView
-                        style="@style/AndroTainer.FactLabel"
+                        style="@style/Portwatch.FactLabel"
                         android:text="@string/fact_image" />
 
                     <com.google.android.material.textview.MaterialTextView
@@ -473,7 +473,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:fontFamily="@font/jetbrains_mono"
-                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textAppearance="@style/TextAppearance.Portwatch.Mono"
                         android:textColor="?attr/colorOnSurface"
                         tools:text="ghcr.io/immich-app/immich-server:v1.135.3" />
 
@@ -493,7 +493,7 @@
             <!-- ===================== Ports ===================== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardPorts"
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_2">
@@ -505,7 +505,7 @@
                     android:padding="@dimen/card_padding">
 
                     <com.google.android.material.textview.MaterialTextView
-                        style="@style/AndroTainer.FactLabel"
+                        style="@style/Portwatch.FactLabel"
                         android:text="@string/fact_ports" />
 
                     <com.google.android.material.textview.MaterialTextView
@@ -514,7 +514,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:fontFamily="@font/jetbrains_mono"
-                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textAppearance="@style/TextAppearance.Portwatch.Mono"
                         android:textColor="?attr/colorOnSurface"
                         tools:text="2283 → 2283/tcp" />
                 </LinearLayout>
@@ -523,7 +523,7 @@
             <!-- ===================== Mounts ===================== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMounts"
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_2">
@@ -535,7 +535,7 @@
                     android:padding="@dimen/card_padding">
 
                     <com.google.android.material.textview.MaterialTextView
-                        style="@style/AndroTainer.FactLabel"
+                        style="@style/Portwatch.FactLabel"
                         android:text="@string/fact_mounts" />
 
                     <com.google.android.material.textview.MaterialTextView
@@ -544,7 +544,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:fontFamily="@font/jetbrains_mono"
-                        android:textAppearance="@style/TextAppearance.AndroTainer.Mono"
+                        android:textAppearance="@style/TextAppearance.Portwatch.Mono"
                         android:textColor="?attr/colorOnSurface"
                         tools:text="/srv/immich/upload → /usr/src/app/upload" />
                 </LinearLayout>

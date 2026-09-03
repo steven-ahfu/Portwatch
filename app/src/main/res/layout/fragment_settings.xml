@@ -41,7 +41,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -98,7 +98,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.AndroTainer.CardView"
+                style="@style/Widget.Portwatch.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 

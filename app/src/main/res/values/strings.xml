@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">AndroTainer</string>
+    <string name="app_name" translatable="false">Portwatch</string>
     <!--
     This string is used for square devices and overridden by hello_world in
     values-round/strings.xml for round devices.
@@ -7,8 +7,8 @@
     <string name="navigation_drawer_open">Open Navigation Drawer</string>
     <string name="navigation_drawer_close">Close Navigation Drawer</string>
     <string name="container_logo">Container Logo</string>
-    <string name="about_app">**AndroTainer** is an open source app. This *SERVICE* is provided by Dokeraj at no cost and is intended for use as is.\nSource code can be found here: https://github.com/steven-ahfu/AndroTainer\n\n`Current version: %1$s`</string>
-    <string name="users_manage_note">`LONG PRESS AN ACCOUNT TO REMOVE IT` — it is only removed from AndroTainer, never from Portainer.\n\nPro tip: You can find the stored credentials by swiping right on the login screen.</string>
+    <string name="about_app">**Portwatch** is an open source app. This *SERVICE* is provided by Dokeraj at no cost and is intended for use as is.\nSource code can be found here: https://github.com/steven-ahfu/Portwatch\n\n`Current version: %1$s`</string>
+    <string name="users_manage_note">`LONG PRESS AN ACCOUNT TO REMOVE IT` — it is only removed from Portwatch, never from Portainer.\n\nPro tip: You can find the stored credentials by swiping right on the login screen.</string>
     <string name="users_delete_title" translatable="false">Remove %1$s?</string>
     <string name="users_delete_body" translatable="false">Forgets this saved account on this device. Nothing changes on the Portainer server.</string>
     <string name="dialogWarning">If `CONTINUE` is chosen, you will be logged out and pushed back to the login screen.</string>
@@ -281,10 +281,10 @@
     <!-- alerts: is any of this actually reaching the phone -->
     <string name="alerts_delivery" translatable="false">Delivery</string>
     <string name="alerts_test" translatable="false">Send a test notification</string>
-    <string name="alerts_test_title" translatable="false">AndroTainer test alert</string>
+    <string name="alerts_test_title" translatable="false">Portwatch test alert</string>
     <string name="alerts_test_body" translatable="false">If you can read this, notifications are getting through.</string>
     <string name="alerts_test_sent" translatable="false">Test notification sent</string>
-    <string name="alerts_blocked" translatable="false">Notifications are turned off for AndroTainer, so no alert can reach you.</string>
+    <string name="alerts_blocked" translatable="false">Notifications are turned off for Portwatch, so no alert can reach you.</string>
     <string name="alerts_blocked_action" translatable="false">Turn on</string>
     <string name="alerts_last_check" translatable="false">Last background check: %1$s</string>
     <string name="alerts_last_check_never" translatable="false">Last background check: not yet run</string>

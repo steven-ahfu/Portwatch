@@ -19,119 +19,119 @@
 <resources>
 
     <!-- ===== Display: marketing/onboarding only, effectively unused here ===== -->
-    <style name="TextAppearance.AndroTainer.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+    <style name="TextAppearance.Portwatch.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+    <style name="TextAppearance.Portwatch.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+    <style name="TextAppearance.Portwatch.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
     <!-- ===== Headline ===== -->
-    <style name="TextAppearance.AndroTainer.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+    <style name="TextAppearance.Portwatch.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+    <style name="TextAppearance.Portwatch.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+    <style name="TextAppearance.Portwatch.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.HeadlineSmallEmphasized" parent="TextAppearance.Material3.HeadlineSmall.Emphasized">
+    <style name="TextAppearance.Portwatch.HeadlineSmallEmphasized" parent="TextAppearance.Material3.HeadlineSmall.Emphasized">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
     <!-- ===== Title: the workhorse heading role in product UI ===== -->
-    <style name="TextAppearance.AndroTainer.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+    <style name="TextAppearance.Portwatch.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+    <style name="TextAppearance.Portwatch.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+    <style name="TextAppearance.Portwatch.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.TitleLargeEmphasized" parent="TextAppearance.Material3.TitleLarge.Emphasized">
+    <style name="TextAppearance.Portwatch.TitleLargeEmphasized" parent="TextAppearance.Material3.TitleLarge.Emphasized">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.TitleMediumEmphasized" parent="TextAppearance.Material3.TitleMedium.Emphasized">
+    <style name="TextAppearance.Portwatch.TitleMediumEmphasized" parent="TextAppearance.Material3.TitleMedium.Emphasized">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">600</item>
     </style>
 
     <!-- ===== Body ===== -->
-    <style name="TextAppearance.AndroTainer.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+    <style name="TextAppearance.Portwatch.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+    <style name="TextAppearance.Portwatch.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.BodySmall" parent="TextAppearance.Material3.BodySmall">
+    <style name="TextAppearance.Portwatch.BodySmall" parent="TextAppearance.Material3.BodySmall">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
     <!-- ===== Label: buttons, chips, captions, metadata rows ===== -->
-    <style name="TextAppearance.AndroTainer.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+    <style name="TextAppearance.Portwatch.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+    <style name="TextAppearance.Portwatch.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+    <style name="TextAppearance.Portwatch.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.LabelLargeEmphasized" parent="TextAppearance.Material3.LabelLarge.Emphasized">
+    <style name="TextAppearance.Portwatch.LabelLargeEmphasized" parent="TextAppearance.Material3.LabelLarge.Emphasized">
         <item name="android:fontFamily">@font/app_font</item>
         <item name="fontFamily">@font/app_font</item>
         <item name="android:textFontWeight">600</item>
@@ -142,13 +142,13 @@
       Deliberately NOT the app typeface - JetBrains Mono is the one place a
       second family earns its keep.
     -->
-    <style name="TextAppearance.AndroTainer.Mono" parent="TextAppearance.Material3.BodySmall">
+    <style name="TextAppearance.Portwatch.Mono" parent="TextAppearance.Material3.BodySmall">
         <item name="android:fontFamily">@font/jetbrains_mono</item>
         <item name="fontFamily">@font/jetbrains_mono</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="TextAppearance.AndroTainer.MonoLabel" parent="TextAppearance.Material3.LabelSmall">
+    <style name="TextAppearance.Portwatch.MonoLabel" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:fontFamily">@font/jetbrains_mono</item>
         <item name="fontFamily">@font/jetbrains_mono</item>
         <item name="android:textFontWeight">500</item>

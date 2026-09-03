@@ -41,7 +41,7 @@
                     android:contentDescription="@string/app_name"
                     android:padding="22dp"
                     android:scaleType="centerInside"
-                    android:src="@drawable/ic_androtainerlogo" />
+                    android:src="@drawable/ic_portwatchlogo" />
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.textview.MaterialTextView

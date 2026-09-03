@@ -2,8 +2,8 @@
 <resources>
     <string name="navigation_drawer_open">नेविगेशन मेनू खोलें</string>
     <string name="navigation_drawer_close">नेविगेशन मेनू बंद करें</string>
-    <string name="about_app">**AndroTainer** एक ओपन सोर्स ऐप है। यह *सेवा* Dokeraj द्वारा नि:शुल्क प्रदान की जाती है और इसे वैसे ही उपयोग करने का इरादा है।\nसोर्स कोड यहाँ पाया जा सकता है: https://github.com/steven-ahfu/AndroTainer\n\n`वर्तमान संस्करण: %1$s`</string>
-    <string name="users_manage_note">`कोई भी हटाया गया क्रेडेंशियल केवल ANDROTAINER से हटा दिया जाएगा`\n\nसुझाव: आप लॉगिन स्क्रीन पर दाईं ओर स्वाइप करके संग्रहीत क्रेडेंशियल पा सकते हैं।</string>
+    <string name="about_app">**Portwatch** एक ओपन सोर्स ऐप है। यह *सेवा* Dokeraj द्वारा नि:शुल्क प्रदान की जाती है और इसे वैसे ही उपयोग करने का इरादा है।\nसोर्स कोड यहाँ पाया जा सकता है: https://github.com/steven-ahfu/Portwatch\n\n`वर्तमान संस्करण: %1$s`</string>
+    <string name="users_manage_note">`कोई भी हटाया गया क्रेडेंशियल केवल PORTWATCH से हटा दिया जाएगा`\n\nसुझाव: आप लॉगिन स्क्रीन पर दाईं ओर स्वाइप करके संग्रहीत क्रेडेंशियल पा सकते हैं।</string>
     <string name="dialogWarning">यदि आप `जारी रखें` चुनते हैं, तो आप लॉग आउट हो जाएंगे और लॉगिन स्क्रीन पर वापस आ जाएंगे।</string>
     <string name="hiddenHeader">छिपी हुई कार्यक्षमताएँ</string>
     <string name="hiddenExplanations">`कंटेनर पुनः आरंभ करें` - **START** / **STOP** बटन पर लंबा दबाएं।\n\n`नाम से कंटेनर खोजें` - **Total** सांख्यिकी फ़िल्टर पर लंबा दबाएं।\n\n`लॉग्स खोलें` - कंटेनर नाम पर लंबा दबाएं।\n\n`लॉग्स रिफ्रेश समय बदलें` - **Auto Refresh** बटन पर लंबा दबाएं।</string>

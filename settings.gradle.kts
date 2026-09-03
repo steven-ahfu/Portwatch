@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AndroTainer"
+rootProject.name = "Portwatch"
 include(":app")

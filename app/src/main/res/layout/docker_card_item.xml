@@ -15,7 +15,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardHolderLayout"
-    style="@style/Widget.AndroTainer.CardView"
+    style="@style/Widget.Portwatch.CardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/screen_margin_horizontal"
@@ -35,7 +35,7 @@
           name and metrics on top stay the thing you actually read.
           Hidden entirely when the setting is off.
         -->
-        <com.dokeraj.androtainer.view.SparklineView
+        <com.ahfu.portwatch.view.SparklineView
             android:id="@+id/sparkCard"
             android:layout_width="0dp"
             android:layout_height="@dimen/card_chart_height"
@@ -109,7 +109,7 @@
                     android:backgroundTint="@color/status_unhealthy_container"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="1dp"
-                    android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                    android:textAppearance="@style/TextAppearance.Portwatch.MonoLabel"
                     android:textColor="@color/status_on_unhealthy_container"
                     android:visibility="gone"
                     tools:text="unhealthy"
@@ -131,7 +131,7 @@
                 android:maxWidth="140dp"
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="1dp"
-                android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                android:textAppearance="@style/TextAppearance.Portwatch.MonoLabel"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone"
                 app:drawableStartCompat="@drawable/ic_stack"
@@ -210,7 +210,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.AndroTainer.MonoLabel"
+                android:textAppearance="@style/TextAppearance.Portwatch.MonoLabel"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone"
                 tools:text=":8080  ·  :2283"

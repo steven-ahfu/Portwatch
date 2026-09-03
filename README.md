@@ -1,10 +1,10 @@
-# AndroTainer
+# Portwatch
 
-Android companion app for [Portainer](https://www.portainer.io/) — manage your containers from your phone.
+Portwatch is an Android client for [Portainer](https://www.portainer.io/) that manages Docker containers and Compose stacks from your phone — start, stop, restart, redeploy, and tail live logs. It adds live CPU and memory utilization on every container card, per-container threshold alerts that arrive as background notifications when something spikes or turns unhealthy, and a UI rebuilt in Material 3 Expressive.
 
 ## About this fork
 
-This repository is a fork of [althafvly/AndroTainer](https://github.com/althafvly/AndroTainer), another fork of the original [dokeraj/AndroTainer](https://github.com/dokeraj/AndroTainer). All credit for the core app — login (username/password or API key), multi-server/multi-user support, container start/stop/restart/delete, details, and log viewing — goes to those upstream projects.
+This repository is a fork of [althafvly/AndroTainer](https://github.com/althafvly/AndroTainer), another fork of the original [dokeraj/AndroTainer](https://github.com/dokeraj/AndroTainer). All credit for the core app — login (username/password or API key), multi-server/multi-user support, container start/stop/restart/delete, details, and log viewing — goes to those upstream projects. Portwatch was previously named AndroTainer.
 
 ### What this fork adds
 
@@ -27,11 +27,11 @@ Adds stack management, visibility and alerting for CPU and memory utilization, m
 
 ## Install
 
-Grab the latest APK from the [Releases page](https://github.com/steven-ahfu/AndroTainer/releases), or add this repo to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates automatically:
+Grab the latest APK from the [Releases page](https://github.com/steven-ahfu/Portwatch/releases), or add this repo to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates automatically:
 
-<a href="obtainium://add/https://github.com/steven-ahfu/AndroTainer"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="55"></a>
+<a href="obtainium://add/https://github.com/steven-ahfu/Portwatch"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="55"></a>
 
-(Or in Obtainium: Add App → paste `https://github.com/steven-ahfu/AndroTainer`.)
+(Or in Obtainium: Add App → paste `https://github.com/steven-ahfu/Portwatch`.)
 
 ## Building
 

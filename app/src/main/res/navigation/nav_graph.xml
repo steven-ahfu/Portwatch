@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/homeFragment"
-        android:name="com.dokeraj.androtainer.HomeFragment"
+        android:name="com.ahfu.portwatch.HomeFragment"
         android:label="fragment_home"
         tools:layout="@layout/fragment_home" >
         <action
@@ -18,12 +18,12 @@
     </fragment>
     <fragment
         android:id="@+id/dockerListerFragment"
-        android:name="com.dokeraj.androtainer.DockerListerFragment"
+        android:name="com.ahfu.portwatch.DockerListerFragment"
         android:label="fragment_docker_lister"
         tools:layout="@layout/fragment_docker_lister" >
         <argument
             android:name="dContainers"
-            app:argType="com.dokeraj.androtainer.models.Kontainers" />
+            app:argType="com.ahfu.portwatch.models.Kontainers" />
         <action
             android:id="@+id/action_dockerListerFragment_to_homeFragment"
             app:destination="@id/homeFragment"
@@ -76,7 +76,7 @@
     </fragment>
     <fragment
         android:id="@+id/usersListerFragment"
-        android:name="com.dokeraj.androtainer.ManageUsersListerFragment"
+        android:name="com.ahfu.portwatch.ManageUsersListerFragment"
         android:label="fragment_users_lister"
         tools:layout="@layout/fragment_users_lister" >
         <action
@@ -87,12 +87,12 @@
     </fragment>
     <fragment
         android:id="@+id/dockerContainerDetailsFragment"
-        android:name="com.dokeraj.androtainer.DockerContainerDetailsFragment"
+        android:name="com.ahfu.portwatch.DockerContainerDetailsFragment"
         android:label="fragment_docker_container_details"
         tools:layout="@layout/fragment_docker_container_details" >
         <argument
             android:name="dContainer"
-            app:argType="com.dokeraj.androtainer.models.Kontainer" />
+            app:argType="com.ahfu.portwatch.models.Kontainer" />
         <action
             android:id="@+id/action_dockerContainerDetailsFragment_to_dockerLogging"
             app:destination="@id/dockerLogging"
@@ -103,7 +103,7 @@
     </fragment>
     <fragment
         android:id="@+id/dockerLogging"
-        android:name="com.dokeraj.androtainer.DockerLogging"
+        android:name="com.ahfu.portwatch.DockerLogging"
         android:label="fragment_logging"
         tools:layout="@layout/fragment_logging" >
         <argument
@@ -116,13 +116,13 @@
 
     <fragment
         android:id="@+id/alertsOverviewFragment"
-        android:name="com.dokeraj.androtainer.AlertsOverviewFragment"
+        android:name="com.ahfu.portwatch.AlertsOverviewFragment"
         android:label="AlertsOverviewFragment"
         tools:layout="@layout/fragment_alerts_overview" />
 
     <fragment
         android:id="@+id/stacksFragment"
-        android:name="com.dokeraj.androtainer.StacksFragment"
+        android:name="com.ahfu.portwatch.StacksFragment"
         android:label="StacksFragment"
         tools:layout="@layout/fragment_stacks" >
         <action
@@ -136,7 +136,7 @@
 
     <fragment
         android:id="@+id/stackDetailsFragment"
-        android:name="com.dokeraj.androtainer.StackDetailsFragment"
+        android:name="com.ahfu.portwatch.StackDetailsFragment"
         android:label="StackDetailsFragment"
         tools:layout="@layout/fragment_stack_details">
         <argument
@@ -157,7 +157,7 @@
 
     <fragment
         android:id="@+id/settingsFragment"
-        android:name="com.dokeraj.androtainer.SettingsFragment"
+        android:name="com.ahfu.portwatch.SettingsFragment"
         android:label="SettingsFragment"
         tools:layout="@layout/fragment_settings" />
 </navigation>

@@ -5,7 +5,7 @@
 
   Material 3 color roles derived from Rose Pine Dawn / Rose Pine
   via ~/.agents/themes/gen_color_theme_kit.py, so this app stays in sync with
-  the shared theme kit. AndroTainer is dark-only, so only dark schemes exist.
+  the shared theme kit. Portwatch is dark-only, so only dark schemes exist.
 -->
 <resources>
     <!-- ===== M3 roles: standard contrast ===== -->
