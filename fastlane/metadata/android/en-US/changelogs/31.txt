@@ -1,0 +1,2 @@
+- Prepared Portwatch for F-Droid verification using the same signing key as GitHub releases.
+- Added a fallback launcher icon for tools that cannot display adaptive icons.

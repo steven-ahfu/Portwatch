@@ -6,6 +6,9 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Reproduce a clean F-Droid checkout even on a configured developer machine.
+val fdroidBuild = providers.gradleProperty("fdroid").map { it.toBoolean() }.getOrElse(false)
+
 // Release signing is configured entirely from the environment (populated by CI
 // from GitHub Actions secrets). When the variables are absent, the release
 // build type stays unsigned so local debug/release builds keep working.
@@ -13,7 +16,7 @@ val releaseKeystoreFile: String? = System.getenv("ANDROID_KEYSTORE_FILE")
 val releaseKeystorePassword: String? = System.getenv("ANDROID_KEYSTORE_PASSWORD")
 val releaseKeyAlias: String? = System.getenv("ANDROID_KEY_ALIAS")
 val releaseKeyPassword: String? = System.getenv("ANDROID_KEY_PASSWORD")
-val hasReleaseSigning = !releaseKeystoreFile.isNullOrBlank() &&
+val hasReleaseSigning = !fdroidBuild && !releaseKeystoreFile.isNullOrBlank() &&
         !releaseKeystorePassword.isNullOrBlank() &&
         !releaseKeyAlias.isNullOrBlank() &&
         !releaseKeyPassword.isNullOrBlank()
@@ -25,14 +28,18 @@ val hasReleaseSigning = !releaseKeystoreFile.isNullOrBlank() &&
 // directories expose the same @font/app_font resource, so only one may be
 // active at a time.
 val fontFamilyFromEnvFile: String? = rootProject.file(".env")
-    .takeIf { it.isFile }
+    .takeIf { !fdroidBuild && it.isFile }
     ?.readLines()
     ?.map { it.trim().removePrefix("export ").trim() }
     ?.lastOrNull { it.startsWith("FONT_FAMILY=") }
     ?.substringAfter("=")
     ?.trim()
     ?.trim('"', '\'')
-val fontFamily = System.getenv("FONT_FAMILY")?.takeIf { it.isNotBlank() } ?: fontFamilyFromEnvFile
+val fontFamily = if (fdroidBuild) {
+    "Inter"
+} else {
+    System.getenv("FONT_FAMILY")?.takeIf { it.isNotBlank() } ?: fontFamilyFromEnvFile
+}
 val sohneFontDir = file("fonts/sohne/res")
 val useSohneFont = fontFamily.equals("Sohne", ignoreCase = true) && sohneFontDir.isDirectory
 if (fontFamily.equals("Sohne", ignoreCase = true) && !useSohneFont) {
@@ -43,12 +50,18 @@ android {
     namespace = "com.ahfu.portwatch"
     compileSdk = 36
 
+    // F-Droid rejects the encrypted dependency block AGP adds when signing.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     defaultConfig {
         applicationId = "com.ahfu.portwatch"
         minSdk = 29
         targetSdk = 36
-        versionCode = 30
-        versionName = "2.4.8"
+        versionCode = 31
+        versionName = "2.4.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -104,6 +117,9 @@ base {
 
 androidComponents {
     onVariants(selector().all()) { variant ->
+        // Keep unsigned F-Droid builds out of the local release export directory.
+        if (fdroidBuild) return@onVariants
+
         val variantName = variant.name.replaceFirstChar { it.uppercase() }
         val buildType = variant.buildType
         val versionName = variant.outputs.single().versionName

@@ -1,0 +1,31 @@
+Categories:
+  - System
+License: GPL-3.0-only
+SourceCode: https://github.com/steven-ahfu/Portwatch
+IssueTracker: https://github.com/steven-ahfu/Portwatch/issues
+Changelog: https://github.com/steven-ahfu/Portwatch/releases
+
+AutoName: Portwatch
+
+RepoType: git
+Repo: https://github.com/steven-ahfu/Portwatch.git
+Binaries: 
+  https://github.com/steven-ahfu/Portwatch/releases/download/v%v/Portwatch_v%v-release.apk
+
+Builds:
+  - versionName: 2.4.9
+    versionCode: 31
+    commit: v2.4.9
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - fdroid=true
+
+AllowedAPKSigningKeys: 
+  6f2b00b5e902b96edcfb33109940a18354c4894d6c5d7794209e1d588d2a70e3
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 2.4.9
+CurrentVersionCode: 31

@@ -38,10 +38,27 @@ Grab the latest APK from the [Releases page](https://github.com/steven-ahfu/Port
 Requires JDK 21 and Android SDK 36.
 
 ```bash
-./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug   # → app/build/outputs/apk/debug/
 ```
 
-Release builds are signed only when the `ANDROID_KEYSTORE_*` environment variables are set; otherwise they build unsigned.
+Release builds use the signing environment supplied by CI. Without it, Gradle produces an unsigned APK.
+
+### F-Droid
+
+Run `./gradlew -Pfdroid=true :app:assembleRelease` with an installed JDK 21.
+The unsigned APK stays in `app/build/outputs/apk/release/`. This build uses
+Inter and JetBrains Mono, skips local signing and leaves `builds/` untouched.
+
+The [fdroiddata draft](docs/f-droid/com.ahfu.portwatch.yml) uses
+[reproducible builds](https://f-droid.org/docs/Reproducible_Builds/).
+F-Droid rebuilds the app from source and verifies the signed GitHub release
+against that build. This keeps the existing signing key and lets users update
+across both channels. The private key stays with the release workflow.
+
+Before submitting the draft, replace the release tag in `commit` with its
+full Git commit hash and verify the published APK. Keep the versioned
+GitHub asset name and add a [changelog](fastlane/metadata/android/en-US/changelogs)
+for each version code.
 
 ## Credits
 
