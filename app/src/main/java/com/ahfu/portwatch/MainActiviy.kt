@@ -12,7 +12,14 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.work.Constraints
+import com.ahfu.portwatch.repositories.RestartResult
+import com.ahfu.portwatch.viewmodels.DockerListerViewModel
+import kotlinx.coroutines.launch
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
@@ -400,6 +407,30 @@ class MainActiviy : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        val containers = ViewModelProvider(this)[DockerListerViewModel::class.java]
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                containers.restartResults.collect { (name, result) ->
+                    val message = getString(when (result.outcome) {
+                        RestartResult.Outcome.RESTARTED -> R.string.restart_success
+                        RestartResult.Outcome.INSPECT_FAILED -> R.string.restart_inspect_failed
+                        RestartResult.Outcome.REJECTED -> R.string.restart_rejected
+                        RestartResult.Outcome.STOPPED -> R.string.restart_exited
+                        RestartResult.Outcome.UNCONFIRMED -> R.string.restart_unconfirmed
+                    }, name)
+                    val text = result.httpCode?.let { getString(R.string.restart_http_error, message, it) }
+                        ?: message
+                    val success = result.outcome == RestartResult.Outcome.RESTARTED
+                    Snackbar.make(findViewById(android.R.id.content), text, Snackbar.LENGTH_LONG)
+                        .setTextMaxLines(3)
+                        .setBackgroundTint(ContextCompat.getColor(this@MainActiviy,
+                            if (success) R.color.status_running_container else R.color.status_unhealthy_container))
+                        .setTextColor(ContextCompat.getColor(this@MainActiviy,
+                            if (success) R.color.status_on_running_container else R.color.status_on_unhealthy_container))
+                        .show()
+                }
+            }
+        }
 
         /** Load saved data from storage to a global var */
         initializeGlobalVar()

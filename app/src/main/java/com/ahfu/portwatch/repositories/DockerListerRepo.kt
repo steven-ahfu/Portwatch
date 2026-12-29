@@ -66,19 +66,21 @@ class DockerListerRepo constructor(
         jwt: String?,
         url: String,
         isUsingApiKey: Boolean,
-        currentItemIndex: Int,
-    ): Flow<DataState<List<Kontainer>>> = flow {
-        emit(DataState.CardLoading(listOf<Kontainer>(), currentItemIndex))
-        try {
-            val so = if (!isUsingApiKey) kontainerRetrofit.restartContainer(jwt,
-                url) else kontainerRetrofit.restartContainerApiKey(jwt, url)
-            if (so.code() != 204) {
-                emit(DataState.CardError(listOf<Kontainer>(), currentItemIndex))
-            } else
-                emit(DataState.CardSuccess(listOf<Kontainer>(), currentItemIndex))
-        } catch (e: Exception) {
-            emit(DataState.CardError(listOf<Kontainer>(), currentItemIndex))
-        }
+    ): RestartResult {
+        val inspectUrl = url.removeSuffix("/restart") + "/json"
+        return verifyRestart(
+            inspect = {
+                val dto = if (isUsingApiKey) kontainerRetrofit.inspectContainerApiKey(jwt, inspectUrl)
+                else kontainerRetrofit.inspectContainer(jwt, inspectUrl)
+                statsNetworkMapper.mapInspect(dto)
+            },
+            restart = {
+                val response = if (isUsingApiKey) kontainerRetrofit.restartContainerApiKey(jwt, url)
+                else kontainerRetrofit.restartContainer(jwt, url)
+                response.errorBody()?.close()
+                response.code()
+            },
+        )
     }
 
     suspend fun deleteContainer(

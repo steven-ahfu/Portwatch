@@ -105,6 +105,7 @@ class StacksFragment : Fragment(R.layout.fragment_stacks) {
             val data = when (ds) {
                 is DataState.Success<*> -> ds.data as? List<*>
                 is DataState.CardSuccess<*> -> ds.data as? List<*>
+                is DataState.CardError<*> -> ds.data as? List<*>
                 else -> null
             }
             @Suppress("UNCHECKED_CAST")

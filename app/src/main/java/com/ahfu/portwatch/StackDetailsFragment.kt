@@ -80,6 +80,7 @@ class StackDetailsFragment : Fragment(R.layout.fragment_stack_details) {
             val list = when (ds) {
                 is DataState.Success<*> -> ds.data as? List<*>
                 is DataState.CardSuccess<*> -> ds.data as? List<*>
+                is DataState.CardError<*> -> ds.data as? List<*>
                 is DataState.CardLoading<*> -> ds.data as? List<*>
                 else -> null
             }

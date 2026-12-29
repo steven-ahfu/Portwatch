@@ -36,6 +36,13 @@ object RetrofitModule {
         return OkHttpClient().newBuilder().readTimeout(45, TimeUnit.SECONDS)
             .connectTimeout(45, TimeUnit.SECONDS)
             .dispatcher(dispatcher)
+            .addInterceptor { chain ->
+                val request = chain.request()
+                // A restart waits for both graceful shutdown and startup.
+                if (request.method == "POST" && request.url.encodedPath.endsWith("/restart")) {
+                    chain.withReadTimeout(150, TimeUnit.SECONDS).proceed(request)
+                } else chain.proceed(request)
+            }
             .build()
     }
 

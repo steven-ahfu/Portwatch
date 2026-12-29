@@ -60,8 +60,8 @@ android {
         applicationId = "com.ahfu.portwatch"
         minSdk = 29
         targetSdk = 36
-        versionCode = 31
-        versionName = "2.4.9"
+        versionCode = 32
+        versionName = "2.4.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

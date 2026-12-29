@@ -22,10 +22,19 @@ Builds:
     gradleprops:
       - fdroid=true
 
+  - versionName: 2.4.10
+    versionCode: 32
+    commit: v2.4.10
+    subdir: app
+    gradle:
+      - yes
+    gradleprops:
+      - fdroid=true
+
 AllowedAPKSigningKeys: 
   6f2b00b5e902b96edcfb33109940a18354c4894d6c5d7794209e1d588d2a70e3
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
-CurrentVersion: 2.4.9
-CurrentVersionCode: 31
+CurrentVersion: 2.4.10
+CurrentVersionCode: 32

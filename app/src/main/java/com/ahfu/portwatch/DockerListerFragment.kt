@@ -370,7 +370,9 @@ class DockerListerFragment : Fragment(R.layout.fragment_docker_lister) {
     ) {
         if (globActivity.isJwtValid()) {
             // don't refresh if there are any items that are transitioning between states
-            val hasTransitioning = allContainers.any { it.state == ContainerStateType.TRANSITIONING }
+            val hasTransitioning = allContainers.any {
+                it.state == ContainerStateType.TRANSITIONING || dataViewModel.isRestarting(it.id)
+            }
 
             if (hasTransitioning)
                 binding.swiperLayout.isRefreshing = false

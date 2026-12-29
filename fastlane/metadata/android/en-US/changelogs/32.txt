@@ -1,0 +1,3 @@
+- Restart now checks that the container is running with a new start time before reporting success.
+- A loading indicator stays visible during restart. A message confirms the result or explains what went wrong.
+- Slow containers have more time to shut down and start again.

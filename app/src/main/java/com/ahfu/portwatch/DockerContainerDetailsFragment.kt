@@ -111,7 +111,7 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                     "Please wait until the ${selectedContainer.name} is deleted",
                     R.color.md_theme_surfaceContainerHigh,
                     R.color.md_theme_primary)
-            else if (isActionInFlight)
+            else if (isActionInFlight && !model.isRestarting(selectedContainer.id))
                 globActivity.showGenericSnack(requireContext(),
                     requireView(),
                     "Please wait for the current action to finish",
@@ -122,6 +122,7 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
         }
 
         currentState = selectedContainer.state
+        isActionInFlight = model.isRestarting(selectedContainer.id)
         initActionButtons(model, globalVars, selectedContainer)
         // Poll while this screen is visible. A single fetch on entry can never
         // build a trend, and the background worker only runs every 15 min.
@@ -179,6 +180,7 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 }
                 /** page-triggered start/stop/restart/pause round-trips — do NOT pop */
                 is DataState.CardLoading -> {
+                    if (ds.data.getOrNull(ds.itemIndex)?.id != args.dContainer.id) return@observe
                     isActionInFlight = true
                     actionWatchUntil = SystemClock.elapsedRealtime() + ACTION_WATCH_MS
                     // Fetch on the next tick rather than waiting out the
@@ -188,6 +190,8 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                     setActionButtonsEnabled(false)
                 }
                 is DataState.CardSuccess -> {
+                    if (ds.data.getOrNull(ds.itemIndex)?.id != args.dContainer.id) return@observe
+                    nextFetchAt = 0L
                     isActionInFlight = false
                     binding.liContainerAction.visibility = View.GONE
                     ds.data.firstOrNull { it.id == args.dContainer.id }?.let { updated ->
@@ -205,9 +209,17 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                     refreshActionButtons()
                 }
                 is DataState.CardError -> {
+                    val updated = ds.data.getOrNull(ds.itemIndex) ?: return@observe
+                    if (updated.id != args.dContainer.id) return@observe
+                    nextFetchAt = 0L
+                    if (ds.feedbackHandled) {
+                        currentState = updated.state
+                        setContainerDetails(updated)
+                    }
                     isActionInFlight = false
                     binding.liContainerAction.visibility = View.GONE
                     refreshActionButtons()
+                    if (ds.feedbackHandled) return@observe
                     mainActivity.showGenericSnack(requireContext(),
                         requireView(),
                         "Action failed! Refresh the list and try again.",
@@ -299,6 +311,11 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
 
     /** labels/enabled states follow the container's current state */
     private fun refreshActionButtons() {
+        if (isActionInFlight) {
+            binding.liContainerAction.visibility = View.VISIBLE
+            setActionButtonsEnabled(false)
+            return
+        }
         val actionInProgress = currentState == ContainerStateType.TRANSITIONING ||
             currentState == ContainerStateType.RESTARTING
         binding.liContainerAction.visibility = if (actionInProgress) View.VISIBLE else View.GONE
@@ -477,7 +494,7 @@ class DockerContainerDetailsFragment : Fragment(R.layout.fragment_docker_contain
                 refreshActionButtons()
             }
             // Nothing left to watch once it has settled.
-            if (settled != ContainerStateType.RESTARTING &&
+            if (!isActionInFlight && settled != ContainerStateType.RESTARTING &&
                 settled != ContainerStateType.TRANSITIONING) {
                 actionWatchUntil = 0L
             }

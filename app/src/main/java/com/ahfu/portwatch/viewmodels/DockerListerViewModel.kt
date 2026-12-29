@@ -1,11 +1,18 @@
 package com.ahfu.portwatch.viewmodels
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ahfu.portwatch.R
+import com.ahfu.portwatch.models.HealthState
 import com.ahfu.portwatch.models.ContainerActionType
+import com.ahfu.portwatch.repositories.RestartResult
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import com.ahfu.portwatch.models.ContainerStateType
 import com.ahfu.portwatch.models.Kontainer
 import com.ahfu.portwatch.models.KontainerInspectInfo
@@ -23,12 +30,65 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DockerListerViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val dockerListerRepo: DockerListerRepo,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     private val _dataState: MutableLiveData<DataState<List<Kontainer>>> = MutableLiveData()
     private var currentList: List<Kontainer> = listOf()
+    private val restarting = mutableSetOf<String>()
+    private val restartMessages = Channel<Pair<String, RestartResult>>(Channel.BUFFERED)
+    val restartResults = restartMessages.receiveAsFlow()
+
+    fun isRestarting(id: String): Boolean = id in restarting
+
+    private suspend fun restart(event: MainStateEvent.RestartKontejneri) {
+        val id = event.containerId
+        val original = currentList.firstOrNull { it.id == id } ?: return
+        if (!restarting.add(id)) return
+        try {
+            currentList = currentList.map {
+                if (it.id != id) it else it.copy(
+                    state = ContainerStateType.RESTARTING,
+                    status = context.getString(R.string.restart_pending),
+                )
+            }
+            _dataState.value = DataState.CardLoading(currentList, currentList.indexOfFirst { it.id == id })
+            val result = dockerListerRepo.restartContainer(event.jwt, event.url, event.isUsingApiKey)
+            val index = currentList.indexOfFirst { it.id == id }
+            if (index < 0) return
+            val updated = when (result.outcome) {
+                RestartResult.Outcome.RESTARTED -> original.copy(
+                    state = ContainerStateType.RUNNING,
+                    status = context.getString(R.string.restart_recent),
+                    health = when (result.inspect?.healthStatus) {
+                        "healthy" -> HealthState.HEALTHY
+                        "unhealthy" -> HealthState.UNHEALTHY
+                        "starting" -> HealthState.STARTING
+                        else -> HealthState.NONE
+                    },
+                )
+                RestartResult.Outcome.STOPPED -> original.copy(
+                    state = ContainerStateType.EXITED,
+                    status = context.getString(R.string.restart_stopped),
+                    health = HealthState.NONE,
+                )
+                RestartResult.Outcome.UNCONFIRMED -> original.copy(
+                    state = ContainerStateType.ERRORED,
+                    status = context.getString(R.string.restart_unknown),
+                )
+                else -> original
+            }
+            currentList = currentList.map { if (it.id == id) updated else it }
+            _dataState.value = if (result.outcome == RestartResult.Outcome.RESTARTED)
+                DataState.CardSuccess(currentList, index)
+            else DataState.CardError(currentList, index, feedbackHandled = true)
+            restartMessages.send(original.name to result)
+        } finally {
+            restarting.remove(id)
+        }
+    }
 
     val dataState: LiveData<DataState<List<Kontainer>>>
         get() = _dataState
@@ -157,68 +217,7 @@ class DockerListerViewModel @Inject constructor(
                         }.launchIn(viewModelScope)
                 }
 
-                is MainStateEvent.RestartKontejneri -> {
-                    val itemIndex =
-                        currentList.indexOfFirst { it.id == mainStateEvent.containerId }
-                    dockerListerRepo.restartContainer(mainStateEvent.jwt,
-                        mainStateEvent.url,
-                        mainStateEvent.isUsingApiKey,
-                        itemIndex)
-                        .onEach { ssDataState ->
-                            when (ssDataState) {
-
-                                is DataState.CardLoading -> {
-                                    /** change the state and status to transitioning */
-                                    val modifiedKontainers: List<Kontainer> =
-                                        currentList.map { itemToChange ->
-                                            if (itemToChange.id == mainStateEvent.containerId)
-                                                itemToChange.copy(status = "Restarting",
-                                                    state = ContainerStateType.RESTARTING)
-                                            else
-                                                itemToChange
-                                        }
-
-                                    currentList = modifiedKontainers
-                                    /** result back to View */
-                                    _dataState.value = DataState.CardLoading(modifiedKontainers,
-                                        ssDataState.itemIndex)
-                                }
-
-                                is DataState.CardSuccess -> {
-                                    val modifiedKontainers: List<Kontainer> =
-                                        currentList.map { itemToChange ->
-                                            if (itemToChange.id == mainStateEvent.containerId)
-                                                itemToChange.copy(status = "Restarted just now",
-                                                    state = ContainerStateType.RUNNING)
-                                            else
-                                                itemToChange
-                                        }
-
-                                    currentList = modifiedKontainers
-                                    /** result back to View */
-                                    _dataState.value = DataState.CardSuccess(
-                                        modifiedKontainers, ssDataState.itemIndex)
-                                }
-                                is DataState.CardError -> {
-                                    val modifiedKontainers: List<Kontainer> =
-                                        currentList.map { curItem ->
-                                            if (curItem.id == mainStateEvent.containerId)
-                                                curItem.copy(status = "Refresh by swiping down",
-                                                    state = ContainerStateType.ERRORED)
-                                            else
-                                                curItem
-                                        }
-
-                                    currentList = modifiedKontainers
-                                    /** result back to View */
-                                    _dataState.value = DataState.CardError(modifiedKontainers,
-                                        itemIndex)
-                                }
-                                else -> {}
-                            }
-
-                        }.launchIn(viewModelScope)
-                }
+                is MainStateEvent.RestartKontejneri -> restart(mainStateEvent)
 
                 is MainStateEvent.InitializeView -> {
                     currentList = mainStateEvent.lista

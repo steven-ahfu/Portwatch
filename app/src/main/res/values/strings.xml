@@ -74,6 +74,16 @@
     <string name="action_start" translatable="false">Start</string>
     <string name="action_stop" translatable="false">Stop</string>
     <string name="action_restart" translatable="false">Restart</string>
+    <string name="restart_pending" translatable="false">Restarting…</string>
+    <string name="restart_recent" translatable="false">Restarted just now</string>
+    <string name="restart_stopped" translatable="false">Stopped after restart</string>
+    <string name="restart_unknown" translatable="false">Restart unconfirmed. Refresh to check.</string>
+    <string name="restart_success" translatable="false">%1$s restarted</string>
+    <string name="restart_inspect_failed" translatable="false">Couldn’t check %1$s. Restart wasn’t sent.</string>
+    <string name="restart_rejected" translatable="false">Restart failed for %1$s</string>
+    <string name="restart_exited" translatable="false">%1$s stopped during restart</string>
+    <string name="restart_unconfirmed" translatable="false">Couldn’t confirm restart for %1$s. Refresh to check.</string>
+    <string name="restart_http_error" translatable="false">%1$s (HTTP %2$d)</string>
     <string name="action_pause" translatable="false">Pause</string>
     <string name="action_unpause" translatable="false">Unpause</string>
     <string name="action_open_logs" translatable="false">Open logs</string>
